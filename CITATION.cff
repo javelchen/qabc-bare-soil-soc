@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: "If you use this code or aggregated benchmark tables, please cite the accompanying manuscript."
+type: software
+title: "Continuous quality-aware Sentinel-2 bare-soil compositing overcomes threshold selection bias in cropland soil organic carbon mapping: analysis code and aggregated validation tables"
+version: "1.0.0"
+date-released: "2026-12-21"
+license: MIT
+repository-code: "https://github.com/javelchen/qabc-bare-soil-soc"
+authors:
+  - family-names: Chen
+    given-names: Xionghai
+    affiliation: "Nanjing Agricultural University, Nanjing 211800, China"
+  - family-names: Yuan
+    given-names: Fei
+    affiliation: "Minnesota State University, Mankato, MN 56001, USA"
+  - family-names: Shashko
+    given-names: Yuri Konstantinovich
+    affiliation: "RUE Institute of Soil Science and Agrochemistry, Minsk 220108, Belarus"
+  - family-names: Kruk
+    given-names: Igor Stepanovich
+    affiliation: "Belarusian State Agrarian Technical University, Minsk 220023, Belarus"
+  - family-names: Gao
+    given-names: Yan
+    affiliation: "Jiangsu Academy of Agricultural Sciences, Nanjing 210014, China"
+  - family-names: Li
+    given-names: Wei
+    affiliation: "SINOMACH Digital Technology Co., Ltd., Nanjing 210023, China"
+  - family-names: Li
+    given-names: Yue
+    affiliation: "Nanjing Agricultural University, Nanjing 211800, China"
+  - family-names: Liu
+    given-names: Xiaojun
+    affiliation: "Nanjing Agricultural University, Nanjing 211800, China"
+  - family-names: Tian
+    given-names: Yongchao
+    affiliation: "Nanjing Agricultural University, Nanjing 211800, China"
+  - family-names: Zhu
+    given-names: Yan
+    affiliation: "Nanjing Agricultural University, Nanjing 211800, China"
+  - family-names: Cao
+    given-names: Weixing
+    affiliation: "Nanjing Agricultural University, Nanjing 211800, China"
+  - family-names: Cao
+    given-names: Qiang
+    email: "qiangcao@njau.edu.cn"
+    affiliation: "Nanjing Agricultural University, Nanjing 211800, China"
+keywords:
+  - soil organic carbon
+  - bare-soil compositing
+  - Sentinel-2
+  - selection bias
+  - multi-source Earth observation
+  - digital soil mapping

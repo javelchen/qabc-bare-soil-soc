@@ -1,0 +1,17 @@
+﻿Symbol,Family,Threshold / Aggregation Rule,EU Coverage,Uses Q
+C0,Unscreened baseline,Per-pixel annual median of all cloud/shadow-masked clear-sky observations,100%,No
+H4,Hard 8-index tier,"NDVI < 0.30, BSI > −0.05, BI > 0.00 (median of passing dates)",87.6%,No
+H3,Hard 8-index tier,"NDVI < 0.25, BSI > 0.00, BI > 0.05 (median of passing dates)",81.2%,No
+H2,Hard 8-index tier,"NDVI < 0.20, BSI > 0.05, DBSI > 0, BI > 0.10, NBR2 < 0.08, EVI < 0.15",47.3%,No
+H1,Hard 8-index tier,"H2 + NDVI < 0.15, BSI > 0.10, BI > 0.15, NBR2 < 0.05, EVI < 0.10, SAVI < 0.12, NDWI < −0.05",9.7%,No
+N-rel,Hard NDVI + NBR2,−0.10 < NDVI < 0.30 and −0.10 < NBR2 < 0.15,84.6%,No
+N-mod,Hard NDVI + NBR2,−0.10 < NDVI < 0.25 and −0.10 < NBR2 < 0.10,68.4%,No
+N-strict,Hard NDVI + NBR2,"−0.10 < NDVI < 0.15 and −0.10 < NBR2 < 0.05 (Dvorakova et al., 2023)",20.2%,No
+SCMaP,Per-pixel mean,"N-mod passing dates aggregated by mean (SCMaP-style, Rogge et al., 2018)",68.4%,No
+HF,Discrete fallback,Primary hierarchical backfill: H1 → H2 → H3 → H4 → C0,100%,No
+HF-N,Discrete fallback,NDVI + NBR2 hierarchical backfill: N-strict → N-mod → N-rel → C0,100%,No
+HF-mod,Discrete fallback,Moderate-first hierarchical backfill: H3 → H4 → C0,100%,No
+HF+Q,Fallback + Q control,HF reflectance augmented with the 7-variable quality vector Q,100%,Yes
+BP,Barest pixel (τ → 0⁺),"Single-date argmax of composite bare-soil score S_{t} (Diek et al., 2017)",100%,No
+QABC,Continuous soft (ours),"Softmax-weighted reflectance over all clear dates; nested spatial CV τ^{*} ∈ [0.01, 5.0]",100%,No
+QABC+Q,Continuous + Q (ours),"QABC reflectance + 7 exposure descriptors Q (N_{obs}, S_{max}, S̄, H_{w}, extrema)",100%,Yes

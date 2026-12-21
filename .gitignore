@@ -1,0 +1,19 @@
+# Local caches, raw data, and model artifacts
+cache/
+data/
+work/
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.venv*/
+catboost_info/
+*.tif
+*.tiff
+*.npz
+*.pt
+*.pth
+*.pkl
+*.joblib
+.DS_Store
+Thumbs.db

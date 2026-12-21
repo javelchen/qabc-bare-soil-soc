@@ -1,0 +1,327 @@
+{
+  "generated_at": "2026-12-18T10:36:48",
+  "config": {
+    "path": "config.yaml",
+    "size_bytes": 4301,
+    "modified_at": "2026-12-16T21:37:31",
+    "sha256": "1556ef7b6cad0d6c499c665f7e2d5a5aefdd20698757e16fdc2969ff37977678"
+  },
+  "splits": {
+    "lucas_spatial_splits.parquet": {
+      "path": "lucas_spatial_splits.parquet",
+      "size_bytes": 120892,
+      "modified_at": "2026-12-16T15:20:01",
+      "sha256": "a166ef4a57aa14b43fe99baab0dc239bbeb2fbf0d6a6a64ac988a075074f0c43"
+    }
+  },
+  "gee_cache_parquets": {
+    "lucas_daily_8idx.parquet": {
+      "path": "lucas_daily_8idx.parquet",
+      "size_bytes": 21284086,
+      "modified_at": "2026-12-16T15:18:14",
+      "sha256": "406135ebf18b192628b390e3ca0cd72f38e6e24ed7565cf917271fa976896ba4"
+    },
+    "lucas_gee_A_clim.parquet": {
+      "path": "lucas_gee_A_clim.parquet",
+      "size_bytes": 2755042,
+      "modified_at": "2026-12-17T14:02:35",
+      "sha256": "5e8946ae05a44f9e4f5962bb4f0b69b037adb5ebb1cf61ca79b42ffd1c5c54eb"
+    },
+    "lucas_gee_AE2017.parquet": {
+      "path": "lucas_gee_AE2017.parquet",
+      "size_bytes": 595536,
+      "modified_at": "2026-12-17T15:55:33",
+      "sha256": "fdf558ed372032ae6d0d5936bd05c5ef757ca07d441774e46160487f78dad5ce"
+    },
+    "lucas_gee_B_modis.parquet": {
+      "path": "lucas_gee_B_modis.parquet",
+      "size_bytes": 1267837,
+      "modified_at": "2026-12-17T14:22:53",
+      "sha256": "ffcbc5eeea13deb41faf0e5df26118626a8e4a5dfcc57200de1931ac45e5fe52"
+    },
+    "lucas_gee_C_clc_topo.parquet": {
+      "path": "lucas_gee_C_clc_topo.parquet",
+      "size_bytes": 413452,
+      "modified_at": "2026-12-17T14:28:07",
+      "sha256": "c3bb7c7622d7aa3f9f09ba1bcdb5dcbfa58152cde8506180da2a46d6f0c89337"
+    },
+    "lucas_gee_D_l8_my.parquet": {
+      "path": "lucas_gee_D_l8_my.parquet",
+      "size_bytes": 608769,
+      "modified_at": "2026-12-17T14:40:53",
+      "sha256": "1337395de732757895f7bc6515a0b6957555980e6b03aff16e72ca2c30982590"
+    },
+    "lucas_gee_E_s2_my.parquet": {
+      "path": "lucas_gee_E_s2_my.parquet",
+      "size_bytes": 757412,
+      "modified_at": "2026-12-17T16:29:46",
+      "sha256": "ca157e97fc0b0a463bc72ded614b82180cf8a0b8432f5d562136597b2db3b28b"
+    },
+    "lucas_gee_F_ae_ctx.parquet": {
+      "path": "lucas_gee_F_ae_ctx.parquet",
+      "size_bytes": 4616756,
+      "modified_at": "2026-12-17T16:04:35",
+      "sha256": "485b661ee8a155fa5cc7521f502da80c1d40049a14e57e49d1abe57f1eb00427"
+    },
+    "lucas_gee_G_extra.parquet": {
+      "path": "lucas_gee_G_extra.parquet",
+      "size_bytes": 869085,
+      "modified_at": "2026-12-17T15:54:19",
+      "sha256": "8f47592c737ba6d87c268bfd3da457fe67bc612daa820c4d5e53fff83b98aa42"
+    },
+    "lucas_gee_H_l57_hist.parquet": {
+      "path": "lucas_gee_H_l57_hist.parquet",
+      "size_bytes": 732898,
+      "modified_at": "2026-12-17T16:25:33",
+      "sha256": "4bd63661128c65a8a4e41af327ed96fcf82753d4ee7cab19500d3ea05f72ea18"
+    },
+    "lucas_gee_scorpan_static.parquet": {
+      "path": "lucas_gee_scorpan_static.parquet",
+      "size_bytes": 636,
+      "modified_at": "2026-12-17T13:45:54",
+      "sha256": "9d447ffbe3773e087c8b5bba7e5998b72a753452dd15ce6f1f0c8a38356d10d6"
+    },
+    "lucas_tp_features.parquet": {
+      "path": "lucas_tp_features.parquet",
+      "size_bytes": 3647523,
+      "modified_at": "2026-12-17T13:52:25",
+      "sha256": "f507c5130175c3d5912d124c26c5b8ab301606692e4c9d2b9ae1dbf0e9755e88"
+    },
+    "suining_gee_extra.parquet": {
+      "path": "suining_gee_extra.parquet",
+      "size_bytes": 456348,
+      "modified_at": "2026-12-17T15:30:54",
+      "sha256": "e76c36703bd51cce30a979f3b1b79ac719c18e65f7a116f5b77516fbf4e5419d"
+    }
+  },
+  "results": {
+    "00_env_check.json": {
+      "path": "00_env_check.json",
+      "size_bytes": 2290,
+      "modified_at": "2026-12-16T15:17:54",
+      "sha256": "8003d17e089b360ba059f74e0c3b6f41ee5787da4de215f41d966315fe4c4388"
+    },
+    "01_daily_repro_audit.json": {
+      "path": "01_daily_repro_audit.json",
+      "size_bytes": 1913,
+      "modified_at": "2026-12-16T15:18:15",
+      "sha256": "fbab6c47b0a7eb38c823e37e1b23d69c1f63ad03fd786087583872ab9caaffc9"
+    },
+    "02_composites_summary.json": {
+      "path": "02_composites_summary.json",
+      "size_bytes": 753,
+      "modified_at": "2026-12-16T15:19:59",
+      "sha256": "550f144c053bceb26b342948ada24f1485f00502d5d2ef265227638c8de23d3f"
+    },
+    "03_targets_summary.json": {
+      "path": "03_targets_summary.json",
+      "size_bytes": 1372,
+      "modified_at": "2026-12-16T15:20:00",
+      "sha256": "e3c45f018d4acdb78037cdb209c868bcadee3fcb6b511c63746e051b36957f90"
+    },
+    "05_retention_by_bioregion.csv": {
+      "path": "05_retention_by_bioregion.csv",
+      "size_bytes": 525,
+      "modified_at": "2026-12-16T15:23:11",
+      "sha256": "e0b39af0848319128c9ea0542fb6b13dbc09bdb0f11b45692766a5b75b67ab53"
+    },
+    "05_retention_by_country.csv": {
+      "path": "05_retention_by_country.csv",
+      "size_bytes": 2132,
+      "modified_at": "2026-12-16T15:23:11",
+      "sha256": "a720cd3e6446d0409f87a277e9324ec4af7367bb4734f00f3caf5cf6ba3e8e8f"
+    },
+    "05_retention_by_crop.csv": {
+      "path": "05_retention_by_crop.csv",
+      "size_bytes": 3030,
+      "modified_at": "2026-12-16T15:23:11",
+      "sha256": "ebe7effb1bb5f2430968718cd9b5298ebc4884c551392857e7d97b2ba0da2819"
+    },
+    "05_selection_bias.json": {
+      "path": "05_selection_bias.json",
+      "size_bytes": 22108,
+      "modified_at": "2026-12-16T15:23:11",
+      "sha256": "d5e4428a384e41ee2a78471a2c3cacce5abdede63cfdada05060fa8e7a125ec7"
+    },
+    "06_composite_benchmark.json": {
+      "path": "06_composite_benchmark.json",
+      "size_bytes": 323738,
+      "modified_at": "2026-12-16T22:09:02",
+      "sha256": "06c6c05e02d90fc9633513e35bf1094132fd89fd578cd57bb5d2d84560c7d025"
+    },
+    "06_suite_soc_conc_SpecEnv.json": {
+      "path": "06_suite_soc_conc_SpecEnv.json",
+      "size_bytes": 56444,
+      "modified_at": "2026-12-16T21:46:08",
+      "sha256": "cb060642121085625eb912e0c1add2242baa50181f70e3281f938c48a232b7dd"
+    },
+    "06_suite_soc_conc_SpecOnly.json": {
+      "path": "06_suite_soc_conc_SpecOnly.json",
+      "size_bytes": 56352,
+      "modified_at": "2026-12-16T22:04:15",
+      "sha256": "ad8dde2c031c5050745864088a348514f580d0ca67ccc49d8c38b7c8619f01de"
+    },
+    "06_suite_socs_all_SpecEnv.json": {
+      "path": "06_suite_socs_all_SpecEnv.json",
+      "size_bytes": 56485,
+      "modified_at": "2026-12-16T21:53:20",
+      "sha256": "8324a5bbefed876c5bfc2784629fc071b31cf412e6e21ef0cdb06b2b0b9f8d44"
+    },
+    "06_suite_socs_measBD_SpecEnv.json": {
+      "path": "06_suite_socs_measBD_SpecEnv.json",
+      "size_bytes": 55403,
+      "modified_at": "2026-12-16T21:57:51",
+      "sha256": "a189a96352b8cced914bef99342f19daa115c0e9aa916bb6b2c36ed86e38e8a8"
+    },
+    "06_suite_socs_measBD_SpecOnly.json": {
+      "path": "06_suite_socs_measBD_SpecOnly.json",
+      "size_bytes": 55382,
+      "modified_at": "2026-12-16T22:08:24",
+      "sha256": "dce1cc69eeba878622cd756abf0bf5551a444cf98b7a0ffc9f47d9f9cfad3e9e"
+    },
+    "07_weight_sensitivity_full.json": {
+      "path": "07_weight_sensitivity_full.json",
+      "size_bytes": 26925,
+      "modified_at": "2026-12-16T23:00:11",
+      "sha256": "545325980cdbb480a57712e56f309f67f6c53ebf29498190ca4a93d01ee66e91"
+    },
+    "07_weight_sensitivity_pilot.json": {
+      "path": "07_weight_sensitivity_pilot.json",
+      "size_bytes": 26802,
+      "modified_at": "2026-12-16T16:45:34",
+      "sha256": "99edb4d8ee202963bcf884f79d8966c0ae4d26340d6100ebe2ab9b2ea48ea0be"
+    },
+    "08_model_benchmark.json": {
+      "path": "08_model_benchmark.json",
+      "size_bytes": 148647,
+      "modified_at": "2026-12-17T19:44:29",
+      "sha256": "9c64f813e615b46c96d645a80ba3c6a922a18c485ace45590110a5548a717409"
+    },
+    "08f_plr_gp_super.json": {
+      "path": "08f_plr_gp_super.json",
+      "size_bytes": 2412,
+      "modified_at": "2026-12-17T17:36:50",
+      "sha256": "6605692136b77ae04800d15307e655f71d6802b3c17f767460c144cd90c429e0"
+    },
+    "08i_suining_multiseason.json": {
+      "path": "08i_suining_multiseason.json",
+      "size_bytes": 20127,
+      "modified_at": "2026-12-17T15:03:10",
+      "sha256": "a62adf59dd0e91c7d88ebcfa1de2d97a11d8fd203aa450453d165abdfaa10046"
+    },
+    "08l_mkgp_mll.json": {
+      "path": "08l_mkgp_mll.json",
+      "size_bytes": 7977,
+      "modified_at": "2026-12-17T15:13:39",
+      "sha256": "60079f8998455a230b75cff048fa13f6d79216fcadd9343b674a4450ae2c03da"
+    },
+    "08l_mkgp_v3.json": {
+      "path": "08l_mkgp_v3.json",
+      "size_bytes": 10346,
+      "modified_at": "2026-12-17T16:09:04",
+      "sha256": "d81feeb33132ab9f6fdaed4a02b574829ea12461bc74841261fbb04ec667bfd8"
+    },
+    "08l_mkgp_v4_FULL.json": {
+      "path": "08l_mkgp_v4_FULL.json",
+      "size_bytes": 29163,
+      "modified_at": "2026-12-17T17:17:38",
+      "sha256": "b9ce678f30daeb89d71ab70b4a08a8b5c286c13a46ebfa59721d79eee67cb87b"
+    },
+    "08n_suining_mkgp_stack.json": {
+      "path": "08n_suining_mkgp_stack.json",
+      "size_bytes": 18819,
+      "modified_at": "2026-12-17T17:11:09",
+      "sha256": "7d8e75bcba8e7825fe3403f35bdd45d4cc42e2b3e42c16906620eca1d432ec32"
+    },
+    "08q_ablation_progression.json": {
+      "path": "08q_ablation_progression.json",
+      "size_bytes": 11117,
+      "modified_at": "2026-12-17T17:38:34",
+      "sha256": "5287e7f879326ef76d4e1ce7e9c38d0b723273d3e4912fe1ba1d934d0e15320d"
+    },
+    "08t_enriched_head2head.json": {
+      "path": "08t_enriched_head2head.json",
+      "size_bytes": 10472,
+      "modified_at": "2026-12-17T17:57:04",
+      "sha256": "9b73f73f669205829f9c7aebc6b3a356d6ef4da1767f7b0aac1a10a79d5d3928"
+    },
+    "08u_suining_gwgp.json": {
+      "path": "08u_suining_gwgp.json",
+      "size_bytes": 3103,
+      "modified_at": "2026-12-17T17:23:38",
+      "sha256": "a6eb7696b139c513a8413a603b3175662c4067653cdb0cbac2cff9d91325e758"
+    },
+    "09_collinearity_shap.json": {
+      "path": "09_collinearity_shap.json",
+      "size_bytes": 34050,
+      "modified_at": "2026-12-18T09:26:04",
+      "sha256": "9cc6e4a6e56a07dbf0e6fab1fe373eb7a431fdc604000a2e8cbaad161f29eb44"
+    },
+    "09_pearson_corr_soc_conc.csv": {
+      "path": "09_pearson_corr_soc_conc.csv",
+      "size_bytes": 29134,
+      "modified_at": "2026-12-18T09:24:37",
+      "sha256": "8064d1de8ee78d99aa8221bf57cb398393813cbadc69f721dfcafbef1b2ca068"
+    },
+    "09_pearson_corr_socs_all.csv": {
+      "path": "09_pearson_corr_socs_all.csv",
+      "size_bytes": 29120,
+      "modified_at": "2026-12-18T09:25:22",
+      "sha256": "cc1e133faa629a8668135a1fa5689175a2985216b76907c158975c9c854931a4"
+    },
+    "09_shap_importance_soc_conc.csv": {
+      "path": "09_shap_importance_soc_conc.csv",
+      "size_bytes": 2548,
+      "modified_at": "2026-12-18T09:25:22",
+      "sha256": "09996149fa16d5e2f5a05ccd1fe87ed886ebdf04ab95cce02960d91342373afa"
+    },
+    "09_shap_importance_socs_all.csv": {
+      "path": "09_shap_importance_socs_all.csv",
+      "size_bytes": 2540,
+      "modified_at": "2026-12-18T09:26:04",
+      "sha256": "8b8a84e664812ba8a145af043fa74c4add86beff6de2537f2a8eaa78bf403874"
+    },
+    "09_shap_importance_vif5_soc_conc.csv": {
+      "path": "09_shap_importance_vif5_soc_conc.csv",
+      "size_bytes": 1027,
+      "modified_at": "2026-12-18T09:25:22",
+      "sha256": "05dd3b1580db0d0fa8b6c34673495e37b2a09f464b4eb0d6a10ff47f7791d703"
+    },
+    "09_shap_importance_vif5_socs_all.csv": {
+      "path": "09_shap_importance_vif5_socs_all.csv",
+      "size_bytes": 950,
+      "modified_at": "2026-12-18T09:26:04",
+      "sha256": "e014be5e83f199441318f9fe187f6ef45bbeb54d442a7b9a008aee337cd6f957"
+    },
+    "10_stats_and_regions.json": {
+      "path": "10_stats_and_regions.json",
+      "size_bytes": 36129,
+      "modified_at": "2026-12-17T19:45:04",
+      "sha256": "f1807c59f6ff2221caf6634be72bbf19603e72260c65458586e5507b12f82ce5"
+    },
+    "10_stats_fdr_table.csv": {
+      "path": "10_stats_fdr_table.csv",
+      "size_bytes": 5279,
+      "modified_at": "2026-12-17T19:45:04",
+      "sha256": "38730af06041fddea1b97aea02c90d08cc24b2957b2c32f34f7fcdc54bd09e29"
+    },
+    "11_baima_supplementary.json": {
+      "path": "11_baima_supplementary.json",
+      "size_bytes": 3314,
+      "modified_at": "2026-12-16T21:46:41",
+      "sha256": "b2a740d2a88a98db6e113176d4a9bbe4b09c627651176a0d9ead765726eed084"
+    },
+    "11_suining_10m.json": {
+      "path": "11_suining_10m.json",
+      "size_bytes": 6393,
+      "modified_at": "2026-12-18T09:24:32",
+      "sha256": "1095ba8673f68798b8e11471df0d20da5e3f120834e645687227a684709bd447"
+    },
+    "17_revision_supplements.json": {
+      "path": "17_revision_supplements.json",
+      "size_bytes": 53138,
+      "modified_at": "2026-12-18T10:36:06",
+      "sha256": "cb5a07c9e2de94eaf4cb7e4197c20a551c018cc697daa0d1f445d68a1fce7982"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+﻿Target (unit),Dropped Modality,p dropped,100-km R²,ΔR² loss (100-km),ΔMAE inc. (100-km),5-fold R²,ΔR² loss (5-fold)
+SOC concentration (g kg⁻¹),None (full 843-feature reference),0,0.4181,0.0000,0.000,0.4569,0.0000
+SOC concentration (g kg⁻¹),QABC+Q spectral (single-year),100,0.4152,+0.0029,+0.006,0.4550,+0.0019
+SOC concentration (g kg⁻¹),Sentinel-2 temporal percentiles,74,0.4167,+0.0014,+0.005,0.4544,+0.0025
+SOC concentration (g kg⁻¹),Long-term climate (WorldClim/TerraClimate/ERA5),89,0.4078,+0.0103,+0.039,0.4401,+0.0168
+SOC concentration (g kg⁻¹),MODIS 17-year biophysics,26,0.4139,+0.0042,+0.015,0.4569,+0.0000
+SOC concentration (g kg⁻¹),"Terrain, hydrography & geomorphometry",30,0.4137,+0.0044,+0.026,0.4538,+0.0031
+SOC concentration (g kg⁻¹),Radar backscatter (Sentinel-1 & PALSAR-2),29,0.4139,+0.0042,+0.013,0.4558,+0.0011
+SOC concentration (g kg⁻¹),"Land cover, crop, peat & lithology",87,0.4153,+0.0028,+0.006,0.4559,+0.0010
+SOC concentration (g kg⁻¹),Multi-year Landsat-5/7 (1999–2012),15,0.4158,+0.0023,+0.014,0.4522,+0.0047
+SOC concentration (g kg⁻¹),Multi-year Landsat-8 (2013–2018),20,0.4144,+0.0037,+0.020,0.4513,+0.0056
+SOC concentration (g kg⁻¹),Multi-year Sentinel-2 (2017–2020),41,0.4081,+0.0100,+0.041,0.4509,+0.0060
+SOC concentration (g kg⁻¹),All multi-year bare-soil EO (1999–2020),76,0.3919,+0.0262,+0.127,0.4339,+0.0230
+SOC concentration (g kg⁻¹),AlphaEarth embeddings (2017/2018/1 km),320,0.4166,+0.0015,+0.011,0.4558,+0.0011
+SOC concentration (g kg⁻¹),Oblique geographic coordinates (OGC),8,0.4146,+0.0035,+0.013,0.4547,+0.0022
+SOC stock (Mg C ha⁻¹),None (full 843-feature reference),0,0.4540,0.0000,0.000,0.4921,0.0000
+SOC stock (Mg C ha⁻¹),QABC+Q spectral (single-year),100,0.4544,−0.0004,+0.011,0.4907,+0.0014
+SOC stock (Mg C ha⁻¹),Sentinel-2 temporal percentiles,74,0.4548,−0.0008,+0.017,0.4899,+0.0022
+SOC stock (Mg C ha⁻¹),Long-term climate (WorldClim/TerraClimate/ERA5),89,0.4437,+0.0103,+0.099,0.4779,+0.0142
+SOC stock (Mg C ha⁻¹),MODIS 17-year biophysics,26,0.4527,+0.0013,+0.038,0.4901,+0.0020
+SOC stock (Mg C ha⁻¹),"Terrain, hydrography & geomorphometry",30,0.4512,+0.0028,+0.059,0.4876,+0.0045
+SOC stock (Mg C ha⁻¹),Radar backscatter (Sentinel-1 & PALSAR-2),29,0.4517,+0.0023,+0.041,0.4884,+0.0037
+SOC stock (Mg C ha⁻¹),"Land cover, crop, peat & lithology",87,0.4519,+0.0021,+0.040,0.4905,+0.0016
+SOC stock (Mg C ha⁻¹),Multi-year Landsat-5/7 (1999–2012),15,0.4524,+0.0016,+0.056,0.4891,+0.0030
+SOC stock (Mg C ha⁻¹),Multi-year Landsat-8 (2013–2018),20,0.4501,+0.0039,+0.044,0.4888,+0.0033
+SOC stock (Mg C ha⁻¹),Multi-year Sentinel-2 (2017–2020),41,0.4472,+0.0068,+0.086,0.4828,+0.0093
+SOC stock (Mg C ha⁻¹),All multi-year bare-soil EO (1999–2020),76,0.4293,+0.0247,+0.256,0.4668,+0.0253
+SOC stock (Mg C ha⁻¹),AlphaEarth embeddings (2017/2018/1 km),320,0.4514,+0.0026,+0.047,0.4942,−0.0021
+SOC stock (Mg C ha⁻¹),Oblique geographic coordinates (OGC),8,0.4504,+0.0036,+0.053,0.4895,+0.0026

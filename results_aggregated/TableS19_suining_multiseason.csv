@@ -1,0 +1,17 @@
+﻿Feature Suite,CV Protocol,RF R²,ET R²,CatBoost R²,MKGP R²,Stack OOF R²,Stack OOF MAE (g kg⁻¹),Stack OOF RMSE (g kg⁻¹),Stack OOF CCC
+C0 baseline,100-m buffered,0.223,0.195,0.209,0.455,0.466,1.177,1.528,0.627
+C0 baseline,5-fold,0.237,0.229,0.224,0.474,0.479,1.124,1.509,0.647
+C0 baseline,10-fold,0.248,0.237,0.233,0.484,0.486,1.110,1.499,0.653
+QABC + 6 seasonal windows + OGC (10 m mappable),100-m buffered,0.467,0.449,0.407,0.447,0.458,1.171,1.540,0.631
+QABC + 6 seasonal windows + OGC (10 m mappable),5-fold,0.498,0.472,0.458,0.471,0.491,1.104,1.491,0.664
+QABC + 6 seasonal windows + OGC (10 m mappable),10-fold,0.508,0.485,0.465,0.484,0.501,1.089,1.476,0.671
+QABC + 6 seasonal windows + OGC (10 m GW-GP blend),100-m buffered,—,—,—,—,0.469,1.161,1.523,0.611
+QABC + 6 seasonal windows + AE20 + OGC,100-m buffered,0.476,0.448,0.423,0.448,0.460,1.176,1.537,0.630
+QABC + 6 seasonal windows + AE20 + OGC,5-fold,0.496,0.473,0.475,0.462,0.485,1.115,1.500,0.660
+QABC + 6 seasonal windows + AE20 + OGC,10-fold,0.510,0.480,0.480,0.479,0.501,1.092,1.476,0.672
+QABC + AE20 + OGC,100-m buffered,0.474,0.449,0.415,0.449,0.462,1.173,1.533,0.631
+QABC + AE20 + OGC,5-fold,0.506,0.471,0.478,0.466,0.491,1.101,1.491,0.664
+QABC + AE20 + OGC,10-fold,0.509,0.482,0.485,0.481,0.503,1.085,1.474,0.672
+QABC + 6 seasonal windows + 4-yr S2 + L8 + AE17–20,100-m buffered,0.486,0.470,0.435,0.452,0.469,1.173,1.524,0.643
+QABC + 6 seasonal windows + 4-yr S2 + L8 + AE17–20,5-fold,0.500,0.482,0.455,0.463,0.488,1.111,1.496,0.663
+QABC + 6 seasonal windows + 4-yr S2 + L8 + AE17–20,10-fold,0.510,0.496,0.470,0.471,0.496,1.096,1.484,0.670

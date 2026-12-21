@@ -1,0 +1,8 @@
+﻿Dataset / Cohort,Region / Role,Depth (cm),n,Target (unit),Lab / Source,Mean,SD,Median,IQR,Range
+LUCAS 2018 (all cropland),28 European countries (sensitivity),0–20,"7,335",SOC (g kg⁻¹),Dry combustion (ISO 10694),18.30,20.62,14.70,10.60–20.60,2.10–463.00
+"LUCAS 2018 (mineral, primary)",28 European countries (primary),0–20,"7,158",SOC (g kg⁻¹),SOC ≤ 50 g kg⁻¹,16.16,8.20,14.40,10.50–20.00,2.10–50.00
+LUCAS 2018 SOC stock (all matched),Europe (primary stock),0–20,"6,128",SOCS (Mg C ha⁻¹),Chen et al. (2024) ESSD,32.77,15.29,30.12,21.74–41.09,4.40–109.60
+  — Measured fine-earth BD only,Europe (PTF-free subset),0–20,"2,189",SOCS (Mg C ha⁻¹),Core-cylinder BD (r = −0.426),33.21,15.56,30.60,22.00–41.80,4.40–109.60
+  — Local-RFFRFS PTF BD,Europe (PTF subset),0–20,"3,939",SOCS (Mg C ha⁻¹),ML PTF BD (r = −0.675),32.52,15.13,29.98,21.64–40.81,4.66–93.28
+"Suining (Jiangsu, China)",3.08 km² 10 m mapping (June 2020),0–30,208,SOC equiv. (g kg⁻¹),SOM × 0.58 (0.50 scale: ×0.862),10.00,2.10,10.10,8.48–11.42,3.99–16.25
+"Baima (Jiangsu, China)",Supplement stress test (Nov. 2021),0–30,65,SOC equiv. (g kg⁻¹),SOM × 0.58 (paddy–upland),5.10,2.66,4.45,2.87–6.85,1.25–13.67

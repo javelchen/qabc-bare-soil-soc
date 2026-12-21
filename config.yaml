@@ -1,0 +1,170 @@
+# Locked experiment configuration for bare-soil screening & QABC rebuild
+# Pre-registered BEFORE running Stage 1 modeling (see work/CHANGELOG.md for any updates)
+
+project:
+  name: bare_soil_grading_rebuild
+  version: "1.0.0"
+  workspace: "./work"
+  cache_dir: "./cache"
+
+inputs:
+  daily_jsonl: "./data/daily_observations.jsonl"
+  analysis_table: "./data/analysis_table.csv"
+  lucas_bd_local_rffrfs: "./data/LUCAS_SOIL_2018_BD_SOCS_Local-RFFRFS.csv"
+  lucas_bd_tptf4: "./data/LUCAS_SOIL_2018_BD_SOCS_T-PTF4.csv"
+  orig_lucas_dir: "./data/lucas_legacy_audit"
+
+seeds:
+  master: 20261216
+  splits: 202601
+  models: 202602
+  bootstrap: 202603
+  sobol: 202604
+
+compute:
+  n_jobs: 8
+
+time_windows:
+  # Primary window locked to available full-year 2018 daily observations (logged in CHANGELOG.md)
+  lucas_primary_start: "2018-01-01"
+  lucas_primary_end: "2018-12-31"
+  # Pre-sampling sensitivity: utc_date <= individual LUCAS 2018 survey_date
+  lucas_presampling_enabled: true
+
+bands:
+  - B2
+  - B3
+  - B4
+  - B5
+  - B6
+  - B7
+  - B8
+  - B8A
+  - B11
+  - B12
+
+indices:
+  # Direction for non-water cropland bare-soil scoring:
+  # +1 means higher = barer soil; -1 means lower = barer soil.
+  # Note: McFeeters NDWI=(B3-B8)/(B3+B8) is capped by water guard (NDWI >= -0.05 -> score 0);
+  # among non-water cropland obs (NDWI < -0.05), bare soil has higher (less negative) NDWI than dense canopy (+1).
+  names: [NDVI, BSI, DBSI, NBR2, EVI, SAVI, NDWI, BI]
+  bare_direction:
+    NDVI: -1
+    BSI: +1
+    DBSI: +1
+    NBR2: -1
+    EVI: -1
+    SAVI: -1
+    NDWI: +1
+    BI: +1
+  ndwi_water_guard: -0.05
+  literature_weights:
+    NDVI: 0.20
+    BSI: 0.20
+    DBSI: 0.15
+    BI: 0.10
+    NBR2: 0.10
+    EVI: 0.10
+    SAVI: 0.10
+    NDWI: 0.05
+
+author_decisions_locked:
+  route: "Route_1_Geoderma_primary_JAG_backup"
+  suining_depth_cm: "0-30"
+  lucas_depth_cm: "0-20"
+  catena_suining_status: "unsubmitted_no_preprint"
+  baima_placement: "supplementary_small_sample_stress_test"
+
+# Exact original 8-index L1-L4 rules from IEEE_Manuscript.docx Section II.C & Table S8
+hard_rules_8index:
+  H1_L1_Best:
+    NDVI_lt: 0.15
+    BSI_gt: 0.10
+    DBSI_gt: 0.00
+    BI_gt: 0.15
+    NBR2_lt: 0.05
+    EVI_lt: 0.10
+    SAVI_lt: 0.12
+    NDWI_lt: -0.05
+  H2_L2_Strict:
+    NDVI_lt: 0.20
+    BSI_gt: 0.05
+    DBSI_gt: 0.00
+    BI_gt: 0.10
+    NBR2_lt: 0.08
+    EVI_lt: 0.15
+  H3_L3_Moderate:
+    NDVI_lt: 0.25
+    BSI_gt: 0.00
+    BI_gt: 0.05
+  H4_L4_Relaxed:
+    NDVI_lt: 0.30
+    BSI_gt: -0.05
+    BI_gt: 0.00
+
+# Published NDVI/NBR2 dual rules (Castaldi / Dvorakova / Dematte)
+hard_rules_ndvi_nbr2:
+  N_strict:
+    NDVI_gt: -0.10
+    NDVI_lt: 0.15
+    NBR2_gt: -0.10
+    NBR2_lt: 0.05
+  N_moderate:
+    NDVI_gt: -0.10
+    NDVI_lt: 0.25
+    NBR2_gt: -0.10
+    NBR2_lt: 0.10
+  N_relaxed:
+    NDVI_gt: -0.10
+    NDVI_lt: 0.30
+    NBR2_gt: -0.10
+    NBR2_lt: 0.15
+
+# Fallback hierarchy (pre-registered primary + 2 sensitivity hierarchies)
+fallback:
+  primary: [H1_L1_Best, H2_L2_Strict, H3_L3_Moderate, H4_L4_Relaxed, C0_Clear]
+  alt_ndvi_nbr2: [N_strict, N_moderate, N_relaxed, C0_Clear]
+  alt_moderate_first: [H3_L3_Moderate, H4_L4_Relaxed, C0_Clear]
+
+# Continuous quality-aware bare-soil compositing (QABC) temperature grid (tuned ONLY inside train fold)
+qabc:
+  tau_grid: [0.01, 0.03, 0.07, 0.15, 0.30, 0.60, 1.50, 5.00]
+  quantile_clip: [0.01, 0.99]
+
+env_covariates:
+  - DSM_m
+  - DSM_slope_deg
+  - wc_MAP_mm
+  - wc_MAT_C
+  - wc_MDR_C
+  - wc_bio4_catalog_index
+  - wc_dryquarter_mm
+  - wc_isothermality_pct
+  - wc_maxwarm_C
+  - wc_mincold_C
+  - wc_precip_cv
+  - wc_temp_range_C
+  - wc_wetquarter_mm
+
+targets:
+  mineral_soc_cutoff_g_kg: 50.0
+  socs_unit_multiplier_to_mg_ha: 10.0  # Source column 'SOCS (kg cm-2)' verified to be kg C m-2; x10 = Mg C ha-1
+
+spatial_cv:
+  block_size_m: 100000.0
+  n_splits: 5
+  n_repeats: 5
+  inner_splits: 3
+
+bootstrap:
+  n_resamples: 2000
+  alpha: 0.05
+
+phase1_gates:
+  e1_min_auc: 0.70
+  e1_min_delta_soc_g_kg: 1.0
+  e1_min_delta_socs_mg_ha: 3.0
+  e1_max_ks_p: 0.01
+  sobol_pilot_n: 64
+  sobol_full_n: 256

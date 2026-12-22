@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 figS1_pearson_heatmap.py
-Substantially enlarged crisp Times New Roman Bold typography across all 37 predictor labels,
+Substantially enlarged crisp Times New Roman Bold typography across all 38 predictor labels,
 top group headers, colorbar, and snug bottom collinearity dot legend (600 DPI).
 """
 from __future__ import annotations
@@ -100,7 +100,9 @@ def main() -> None:
     for sp in ax.spines.values():
         sp.set_edgecolor("#1F2937"); sp.set_linewidth(1.10)
 
-    cax = fig.add_axes([0.882, 0.24, 0.025, 0.58])
+    fig.canvas.draw()
+    pos_hm = ax.get_position()
+    cax = fig.add_axes([0.880, pos_hm.y0, 0.024, pos_hm.height])
     cb = fig.colorbar(im, cax=cax)
     cb.outline.set_linewidth(0.90); cb.outline.set_edgecolor("#1F2937")
     cb.set_ticks([-1.0, -0.5, 0.0, 0.5, 1.0])

@@ -952,7 +952,7 @@ def main():
         "Hard rules omit 12–90% of EU croplands; 92% of N-strict MAE drop is bias.",
         "Continuous QABC+Q keeps 100% coverage and beats discrete fallback (p = 38).",
         "Zero-SoilGrids stacking reaches SOC R² = 0.458 (100-km) and 0.502 (10-fold).",
-        "SOC stock R² reaches 0.492 (100-km), 0.533 (10-fold), and 0.525 (measured BD).",
+        "SOC stock R² reaches 0.492 (100-km), 0.533 (10-fold), and 0.525 (5-fold core BD).",
         "Suining 10 m QABC+Q prevents 24–72% pixel loss (R² = 0.469; 90.6% PI90).",
     ]
     print("Highlights character check (Elsevier limit <= 85 chars incl. spaces):")
@@ -1080,7 +1080,8 @@ def main():
     add_formatted_runs(p, "**投稿前作者核对单（英文期刊投稿通用版）**", base_font="SimSun", base_size=14.0, base_bold=True, color=RGBColor(0x0F, 0x17, 0x2A))
     for item in [
         f"**论文题目：** {ms_title}",
-        "**投稿前待作者最终确认 4 项：** （1）确定最终目标期刊后，替换 `Cover_letter.docx` 中的 `[Target Journal, e.g., Geoderma / Remote Sensing of Environment]` 占位符，并按目标期刊系统要求选择合并版（`Supplementary_Material.docx`）或拆分版（`Supplementary_Figures.docx` + `Supplementary_Tables.docx`）补充材料上传；（2）请通讯作者召集 12 位共同作者逐一确认下表英文署名、单位、CRediT 分工与投稿授权；（3）核验 GitHub 公开仓库（https://github.com/javelchen/qabc-bare-soil-soc）可公开访问，录用后同步归档 Zenodo 永久 DOI；（4）请袁飞老师（Minnesota State）通读定稿引言与讨论的母语表达，并在后续另投 *CATENA* 睢宁 0–30 cm 稿件时保持边界与互引清晰。",
+        "**投稿目标期刊：** *CATENA*（Elsevier Editorial Manager；`Cover_letter.docx` 已正式定稿为 *CATENA*）",
+        "**投稿前待作者最终确认 3 项：** （1）按 *CATENA* 投稿系统槽位选择合并版（`Supplementary_Material.docx`）或拆分版（`Supplementary_Figures.docx` + `Supplementary_Tables.docx`）补充材料上传；（2）请通讯作者召集 12 位共同作者逐一确认下表英文署名、单位、CRediT 分工与投稿授权；（3）请袁飞老师（Minnesota State）通读定稿引言与讨论的母语表达，并在后续若有睢宁县域深化专题稿件时保持范围边界与互引清晰。",
         "**GitHub 公开仓库地址：** https://github.com/javelchen/qabc-bare-soil-soc（录用后补充 Zenodo DOI）",
     ]:
         p = doc_chk.add_paragraph()

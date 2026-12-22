@@ -56,10 +56,10 @@ def main() -> None:
     d_co_s5 = co_sp[4] - co_sp[3]
     d_st_s5 = st_sp[4] - st_sp[3]
     ax.annotate(f"Multi-yr EO (100-km)\n+{d_co_s5:.3f} SOC · +{d_st_s5:.3f} Stock",
-                xy=(3.88, st_r5[4] + 0.004), xytext=(2.05, 0.502),
+                xy=(3.73, st_sp[4] + 0.002), xytext=(1.58, 0.492),
                 ha="center", va="bottom", fontsize=9.2, fontweight="bold", color="#8C1D40",
                 arrowprops=dict(arrowstyle="-|>", lw=1.25, color="#8C1D40",
-                                connectionstyle="arc3,rad=-0.12"), zorder=7)
+                                connectionstyle="arc3,rad=-0.24"), zorder=7)
 
     ax.set_xticks(x); ax.set_xticklabels(short_x, fontsize=9.8)
     ax.set_xlim(-0.58, len(stages) - 0.42); ax.set_ylim(0.280, 0.548)

@@ -457,7 +457,7 @@ def build_graphical_abstract(D: dict) -> None:
     b_hf = ax_b2.bar(x_g2 - w_b2, r_hf, width=w_b2, color=GOLD, edgecolor=FRAME_EC, lw=0.90, label="HF (p=31)")
     b_sp = ax_b2.bar(x_g2,        r_sp, width=w_b2, color=ORANGE, edgecolor=FRAME_EC, lw=0.90, label="100-km CV")
     b_10 = ax_b2.bar(x_g2 + w_b2, r_10, width=w_b2, color=PLUM, edgecolor=FRAME_EC, lw=0.90, label="10-fold CV")
-    ax_b2.bar([2.0], [0.525], width=w_b2 * 1.15, color=CRIMSON, edgecolor=FRAME_EC, lw=0.90, label="Core BD")
+    ax_b2.bar([2.0], [0.525], width=w_b2 * 1.15, color=CRIMSON, edgecolor=FRAME_EC, lw=0.90, label="Core BD (5-fold)")
     for bars in (b_hf, b_sp, b_10):
         for rect in bars:
             h = rect.get_height()

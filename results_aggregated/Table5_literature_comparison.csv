@@ -7,4 +7,4 @@ Urbina-Salazar et al. (2023),Central France croplands (SOC concentration),6-yr S
 van Wesemael et al. (2024),Continental Europe LUCAS (SOC concentration),Multi-year S2 bare spectra (ESA WorldSoils),Independent EU validation,R² = 0.41 (croplands); 0.51 (Wallonia pilot)
 "Chen et al. (2024, ESSD)",Europe LUCAS 0–20 cm BD & SOC stock,Local-RFFRFS PTF (lab SOC + env. covariates),10-fold CV (PTF derivation),BD R² = 0.58; PTF SOC stock R² = 0.85 (uses lab SOC)
 "This study (SpecOnly, p = 25)","Europe LUCAS mineral (n = 7,158; 0–20 cm)",Single-year 2018 S2 QABC+Q only (p = 18 without Q),100-km spatial-block 5×5 CV,R² = 0.191 (SOC); 0.238 (measured-BD stock)
-"This study (Full stack, p = 843)","Europe LUCAS mineral (n = 7,158 / 6,128)",Zero-SoilGrids QABC+Q + 1999–2020 EO + SCORPAN,100-km spatial / 5-fold / 10-fold CV,SOC 0.458 / 0.496 / 0.502 (RPD 1.42); Stock 0.492 / 0.526 / 0.533 (5-fold measured BD 0.525)
+"This study (Full stack, p = 843)","Europe LUCAS mineral (n = 7,158 / 6,128)",SoilGrids-free QABC+Q + 1999–2020 EO + SCORPAN,100-km spatial / 5-fold / 10-fold CV,SOC 0.458 / 0.496 / 0.502 (RPD 1.42); Stock 0.492 / 0.526 / 0.533 (5-fold measured BD 0.525)

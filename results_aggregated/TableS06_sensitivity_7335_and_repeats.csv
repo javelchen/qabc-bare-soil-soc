@@ -13,13 +13,13 @@
 "All-cropland sensitivity (g kg⁻¹; n = 7,335)",5-fold CV,"Stack (all 7,335)",0.653,5.19,12.14,0.763,0.609
 "All-cropland sensitivity (g kg⁻¹; n = 7,335)",5-fold CV,Stack (eval. mineral ≤ 50),0.447,4.29,6.10,0.652,0.501
 "All-cropland sensitivity (g kg⁻¹; n = 7,335)",5-fold CV,Stack (eval. organic > 50),0.357,41.68,67.83,0.544,0.071
-"Untouched repeats 1–4 (SOC concentration, g kg⁻¹)",100-km spatial (rep1),3-model stack (LGB+GW-GP),0.462,4.25,6.02,0.629,0.494
-"Untouched repeats 1–4 (SOC concentration, g kg⁻¹)",100-km spatial (rep2),3-model stack (LGB+GW-GP),0.465,4.26,6.00,0.630,0.492
-"Untouched repeats 1–4 (SOC concentration, g kg⁻¹)",100-km spatial (rep3),3-model stack (LGB+GW-GP),0.466,4.24,5.99,0.628,0.501
-"Untouched repeats 1–4 (SOC concentration, g kg⁻¹)",100-km spatial (rep4),3-model stack (LGB+GW-GP),0.460,4.28,6.03,0.624,0.480
-"Untouched repeats 1–4 (SOC concentration, g kg⁻¹)",Mean ± SD (rep 1–4),3-model stack (LGB+GW-GP),0.463 ± 0.003,4.26 ± 0.02,—,—,—
-"Untouched repeats 1–4 (SOC stock, Mg C ha⁻¹)",100-km spatial (rep1),3-model stack (LGB+GW-GP),0.489,7.97,10.93,0.657,0.515
-"Untouched repeats 1–4 (SOC stock, Mg C ha⁻¹)",100-km spatial (rep2),3-model stack (LGB+GW-GP),0.493,8.00,10.89,0.662,0.510
-"Untouched repeats 1–4 (SOC stock, Mg C ha⁻¹)",100-km spatial (rep3),3-model stack (LGB+GW-GP),0.495,7.91,10.87,0.660,0.521
-"Untouched repeats 1–4 (SOC stock, Mg C ha⁻¹)",100-km spatial (rep4),3-model stack (LGB+GW-GP),0.491,8.02,10.91,0.656,0.500
-"Untouched repeats 1–4 (SOC stock, Mg C ha⁻¹)",Mean ± SD (rep 1–4),3-model stack (LGB+GW-GP),0.492 ± 0.002,7.98 ± 0.05,—,—,—
+"Held-out repeats 1–4 (SOC concentration, g kg⁻¹)",100-km spatial (rep1),3-model stack (LGB+GW-GP),0.462,4.25,6.02,0.629,0.494
+"Held-out repeats 1–4 (SOC concentration, g kg⁻¹)",100-km spatial (rep2),3-model stack (LGB+GW-GP),0.465,4.26,6.00,0.630,0.492
+"Held-out repeats 1–4 (SOC concentration, g kg⁻¹)",100-km spatial (rep3),3-model stack (LGB+GW-GP),0.466,4.24,5.99,0.628,0.501
+"Held-out repeats 1–4 (SOC concentration, g kg⁻¹)",100-km spatial (rep4),3-model stack (LGB+GW-GP),0.460,4.28,6.03,0.624,0.480
+"Held-out repeats 1–4 (SOC concentration, g kg⁻¹)",Mean ± SD (rep 1–4),3-model stack (LGB+GW-GP),0.463 ± 0.003,4.26 ± 0.02,—,—,—
+"Held-out repeats 1–4 (SOC stock, Mg C ha⁻¹)",100-km spatial (rep1),3-model stack (LGB+GW-GP),0.489,7.97,10.93,0.657,0.515
+"Held-out repeats 1–4 (SOC stock, Mg C ha⁻¹)",100-km spatial (rep2),3-model stack (LGB+GW-GP),0.493,8.00,10.89,0.662,0.510
+"Held-out repeats 1–4 (SOC stock, Mg C ha⁻¹)",100-km spatial (rep3),3-model stack (LGB+GW-GP),0.495,7.91,10.87,0.660,0.521
+"Held-out repeats 1–4 (SOC stock, Mg C ha⁻¹)",100-km spatial (rep4),3-model stack (LGB+GW-GP),0.491,8.02,10.91,0.656,0.500
+"Held-out repeats 1–4 (SOC stock, Mg C ha⁻¹)",Mean ± SD (rep 1–4),3-model stack (LGB+GW-GP),0.492 ± 0.002,7.98 ± 0.05,—,—,—

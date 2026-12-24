@@ -3,7 +3,7 @@
 """
 16_build_submission_bundle.py
 Builds the COMPLETE, standard Elsevier / Geoderma multi-file submission package
-strictly matching the user's reference submission structure (CEA_英文投稿完整终稿):
+strictly matching the user's reference submission structure:
 
   Deliverable root: ./submission_package/
     1. Manuscript.docx                       (Clean text-only double-spaced manuscript + OMML equations + References; 0 embedded tables/figs!)
@@ -13,14 +13,12 @@ strictly matching the user's reference submission structure (CEA_英文投稿完
     5. Highlights.docx                       (5 bullets strictly <= 85 chars incl. spaces)
     6. Cover_letter.docx                     (Formal Geoderma Cover Letter)
     7. Declaration_of_competing_interest.docx(Standard Elsevier Competing Interest Declaration)
-    8. Supplementary_Material.docx           (Combined S1–S2 Methods + S3 Figs S1–S5 Portrait + S4 Tables S1–S19 Landscape)
-    9. Supplementary_Figures.docx            (Split option: Figs. S1–S5, 1 figure + caption per page)
-   10. Supplementary_Tables.docx             (Split option: Methods S1–S2 Portrait + Tables S1–S19 Landscape)
-   11. 投稿前作者核对单.docx                  (12-author sign-off & pre-submission confirmation checklist)
-   12. Manuscript_中文审阅版.docx             (Chinese review summary)
-   13. Figures/                              (All 14 standalone PNG + PDF + SVG files, 100% Times New Roman Bold)
-   14. Reproducibility/                      (Sanitized MIT release bundle + SHA256 manifest)
-   15. 最终投稿包核验清单.md                  (Submission upload guide & verification report)
+    8. Supplementary_Material.docx           (SINGLE unified file: S1–S2 Methods + S3 Figs S1–S6 Portrait + S4 single-frame Tables S1–S9 Landscape; exactly 9 tables!)
+    9. 投稿前作者核对单.docx                  (12-author sign-off, Geoderma OA APC & pre-submission confirmation checklist)
+   10. Manuscript_中文审阅版.docx             (100% verbatim full Chinese translation + OMML equations)
+   11. Figures/                              (All 15 standalone PNG + PDF + SVG files, 100% Times New Roman Bold)
+   12. Reproducibility/                      (Sanitized MIT release bundle + SHA256 manifest)
+   13. 最终投稿包核验清单.md                  (Submission upload guide & verification report)
 """
 from __future__ import annotations
 
@@ -230,7 +228,11 @@ def build_eq1_omml() -> str:
     den = _omml_sub(_omml_r("q"), _omml_r("0.99,m")) + _omml_r(" − ", False) + _omml_sub(_omml_r("q"), _omml_r("0.01,m"))
     arg = _omml_frac(num, den) + _omml_r(", 0, 1", False)
     rhs = _omml_r("clip", False) + _omml_delim(arg)
-    return f'<m:oMathPara xmlns:m="{M_NS}" xmlns:w="{W_NS}"><m:oMath>{lhs}{_omml_r(" = ", False)}{rhs}</m:oMath></m:oMathPara>'
+    return (
+        f'<m:oMathPara xmlns:m="{M_NS}" xmlns:w="{W_NS}">'
+        f'<m:oMathParaPr><m:jc m:val="center"/></m:oMathParaPr>'
+        f'<m:oMath>{lhs}{_omml_r(" = ", False)}{rhs}</m:oMath></m:oMathPara>'
+    )
 
 
 def build_eq2_omml() -> str:
@@ -253,9 +255,9 @@ def build_eq2_omml() -> str:
     )
     w_eq = w_it + _omml_r(" = ", False) + _omml_frac(exp_num, sum_den)
     return (
-        f'<m:oMathPara xmlns:m="{M_NS}" xmlns:w="{W_NS}"><m:oMath>'
-        f'{lhs}{_omml_r(" = ", False)}{nary}{_omml_r(",   ", False)}{w_eq}'
-        f'</m:oMath></m:oMathPara>'
+        f'<m:oMathPara xmlns:m="{M_NS}" xmlns:w="{W_NS}">'
+        f'<m:oMathParaPr><m:jc m:val="center"/></m:oMathParaPr>'
+        f'<m:oMath>{lhs}{_omml_r(" = ", False)}{nary}{_omml_r(",   ", False)}{w_eq}</m:oMath></m:oMathPara>'
     )
 
 
@@ -281,19 +283,50 @@ def set_cell_shading(cell, fill_hex: str):
 
 
 def add_omml_equation(doc: Document, eq_key: str, eq_num: str):
-    tbl = doc.add_table(rows=1, cols=2)
+    """Symmetric 3-column borderless fixed table so the OMML equation sits dead-center on the page."""
+    widths = [0.65, 4.97, 0.65]
+    tbl = doc.add_table(rows=1, cols=3)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
+    tblPr = tbl._tbl.tblPr
+    tblLayout = OxmlElement("w:tblLayout")
+    tblLayout.set(qn("w:type"), "fixed")
+    tblPr.append(tblLayout)
+    tblW = tblPr.find(qn("w:tblW"))
+    if tblW is None:
+        tblW = OxmlElement("w:tblW")
+        tblPr.append(tblW)
+    tblW.set(qn("w:w"), str(int(round(sum(widths) * 1440))))
+    tblW.set(qn("w:type"), "dxa")
+    tblGrid = tbl._tbl.tblGrid
+    if tblGrid is not None:
+        for gcol, w_in in zip(tblGrid.findall(qn("w:gridCol")), widths):
+            gcol.set(qn("w:w"), str(int(round(w_in * 1440))))
+
     none_b = {"val": "none", "sz": "0", "color": "auto"}
-    c0, c1 = tbl.rows[0].cells[0], tbl.rows[0].cells[1]
-    c0.width = Inches(5.65); c1.width = Inches(0.65)
-    for c in (c0, c1):
+    cells = tbl.rows[0].cells
+    for c, w_in in zip(cells, widths):
+        tcPr = c._tc.get_or_add_tcPr()
+        tcW = tcPr.find(qn("w:tcW"))
+        if tcW is None:
+            tcW = OxmlElement("w:tcW")
+            tcPr.append(tcW)
+        tcW.set(qn("w:w"), str(int(round(w_in * 1440))))
+        tcW.set(qn("w:type"), "dxa")
+        vAlign = OxmlElement("w:vAlign")
+        vAlign.set(qn("w:val"), "center")
+        tcPr.append(vAlign)
         set_cell_border(c, top=none_b, bottom=none_b, left=none_b, right=none_b)
-    p0 = c0.paragraphs[0]
+
+    p_pad = cells[0].paragraphs[0]
+    p_pad.paragraph_format.space_before = Pt(4); p_pad.paragraph_format.space_after = Pt(4); p_pad.paragraph_format.line_spacing = 1.0
+
+    p0 = cells[1].paragraphs[0]
     p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p0.paragraph_format.space_before = Pt(4); p0.paragraph_format.space_after = Pt(4); p0.paragraph_format.line_spacing = 1.0
     p0._p.append(parse_xml(build_eq1_omml() if eq_key == "EQ1_NORM" else build_eq2_omml()))
-    p1 = c1.paragraphs[0]
+
+    p1 = cells[2].paragraphs[0]
     p1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     p1.paragraph_format.space_before = Pt(4); p1.paragraph_format.space_after = Pt(4); p1.paragraph_format.line_spacing = 1.0
     r = p1.add_run(f"({eq_num})")
@@ -417,62 +450,58 @@ TABLE_STYLE_CFG: dict[str, dict] = {
         "col_widths": [1.55, 1.92, 2.25, 1.50, 2.65],
         "font_size": 8.2, "pad_pt": 1.8,
     },
-    "TableS01_selection_bias.csv": {
-        "font_size": 7.6, "pad_pt": 1.6,
+    "TableS01_retention_and_selection_bias.csv": {
+        "group_cols": (0,),
+        "col_widths": [1.18, 1.82, 0.48, 0.92, 0.80, 0.80, 0.80, 0.80, 0.80, 0.80, 0.80],
+        "aligns": "LLRRRRRRRRR",
+        "font_size": 6.8, "pad_pt": 0.72, "line_spacing": 1.00, "h_pad_dxa": 34,
     },
-    "TableS05_cohortA_and_C_IPW.csv": {
-        "group_cols": (0, 1), "font_size": 7.7, "pad_pt": 1.4,
+    "TableS02_cohorts_and_statistical_tests.csv": {
+        "group_cols": (0,),
+        "col_widths": [1.20, 1.24, 1.02, 1.26, 0.92, 1.26, 0.92, 1.26, 0.92],
+        "aligns": "LLCRRRRRR",
+        "font_size": 6.8, "pad_pt": 0.85, "line_spacing": 1.00, "h_pad_dxa": 34,
     },
-    "TableS06_fdr_statistical_tests.csv": {
+    "TableS03_presampling_and_tau_sensitivity.csv": {
+        "group_cols": (0,),
+        "col_widths": [1.26, 1.48, 0.80, 1.18, 0.96, 1.18, 0.96, 1.20, 0.98],
+        "aligns": "LLCRRRRRR",
+        "font_size": 7.2, "pad_pt": 1.15, "line_spacing": 1.02, "h_pad_dxa": 38,
+    },
+    "TableS04_multisource_843_ablations.csv": {
+        "group_cols": (0,),
+        "col_widths": [1.04, 1.72, 0.48, 1.14, 1.12, 1.12, 1.14, 1.12, 1.12],
+        "aligns": "LLCRRRRRR",
+        "font_size": 6.8, "pad_pt": 0.95, "line_spacing": 1.01, "h_pad_dxa": 32,
+    },
+    "TableS05_all23_models_benchmark.csv": {
+        "col_widths": [1.46, 0.72, 0.70, 0.72, 1.00, 0.72, 0.70, 0.72, 1.00, 0.78, 0.74, 0.74],
+        "aligns": "LRRRRRRRRRRR",
+        "font_size": 7.3, "pad_pt": 1.10, "line_spacing": 1.01, "h_pad_dxa": 36,
+    },
+    "TableS06_sensitivity_7335_and_repeats.csv": {
         "group_cols": (0, 1),
-        "col_widths": [1.22, 1.82, 1.34, 0.86, 1.82, 0.68, 0.78, 0.62, 0.88],
-        "font_size": 7.5, "pad_pt": 1.35,
+        "col_widths": [2.35, 1.46, 1.88, 0.90, 0.90, 0.80, 0.80, 0.91],
+        "aligns": "LLLRRRRR",
+        "font_size": 7.5, "pad_pt": 1.20, "line_spacing": 1.02, "h_pad_dxa": 46,
     },
-    "TableS08_enriched_head2head.csv": {
-        "group_cols": (0,), "font_size": 7.8, "pad_pt": 1.6,
-    },
-    "TableS09_feature_ablation.csv": {
+    "TableS07_weights_and_sobol_pawn.csv": {
         "group_cols": (0,),
-        "col_widths": [1.50, 2.65, 0.48, 0.78, 0.80, 0.78, 0.75, 0.78, 1.08],
-        "font_size": 7.8, "pad_pt": 1.5,
+        "col_widths": [1.10, 1.34, 0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.98, 0.98],
+        "aligns": "LLRRRRRRRRRR",
+        "font_size": 6.8, "pad_pt": 1.30, "line_spacing": 1.02, "h_pad_dxa": 30,
     },
-    "TableS10_drop_one_modality.csv": {
+    "TableS08_vif_and_lro_aoa.csv": {
         "group_cols": (0,),
-        "col_widths": [1.48, 2.95, 0.65, 0.82, 1.02, 1.02, 0.82, 1.02],
-        "font_size": 7.6, "pad_pt": 1.35,
+        "col_widths": [1.54, 1.04, 0.82, 0.54, 0.54, 1.04, 1.18, 0.54, 0.54, 1.04, 1.18],
+        "aligns": "LLCRRRRRRRR",
+        "font_size": 6.8, "pad_pt": 2.12, "line_spacing": 1.01, "h_pad_dxa": 28,
     },
-    "TableS11_all_model_variants.csv": {
-        "group_cols": (0,),
-        "col_widths": [1.72, 1.28, 0.68, 0.72, 0.66, 0.68, 0.64, 0.66, 0.66, 0.88, 1.22],
-        "font_size": 7.6, "pad_pt": 1.25,
-    },
-    "TableS13_sensitivity_7335_and_repeats.csv": {
+    "TableS09_suining_baima_field_benchmarks.csv": {
         "group_cols": (0, 1),
-        "col_widths": [2.25, 1.40, 1.80, 0.88, 0.88, 0.76, 0.76, 0.90],
-        "font_size": 7.7, "pad_pt": 1.4,
-    },
-    "TableS14_five_weight_schemes.csv": {
-        "group_cols": (0,), "font_size": 7.2, "pad_pt": 1.4,
-    },
-    "TableS16_vif_ablation.csv": {
-        "group_cols": (0,),
-        "col_widths": [1.72, 0.72, 0.62, 1.34, 1.05, 0.62, 1.72, 1.08, 0.88],
-        "font_size": 7.7, "pad_pt": 1.6,
-    },
-    "TableS17_leave_bioregion_out.csv": {
-        "group_cols": (0, 1, 2),
-        "col_widths": [1.38, 1.18, 0.54, 1.44, 0.58, 0.60, 0.64, 0.60, 0.88, 0.78, 1.28],
-        "font_size": 7.4, "pad_pt": 1.25,
-    },
-    "TableS18_suining_baima_cv.csv": {
-        "group_cols": (0, 1),
-        "col_widths": [2.45, 0.82, 0.92, 1.06, 1.12, 0.78, 1.06, 0.78],
-        "font_size": 7.8, "pad_pt": 1.4,
-    },
-    "TableS19_suining_multiseason.csv": {
-        "group_cols": (0,),
-        "col_widths": [2.62, 1.02, 0.62, 0.62, 0.82, 0.68, 0.82, 1.05, 1.05, 0.74],
-        "font_size": 7.6, "pad_pt": 1.4,
+        "col_widths": [1.54, 2.22, 0.86, 0.94, 0.94, 0.94, 0.84, 1.06, 0.66],
+        "aligns": "LLLRRRRRR",
+        "font_size": 7.0, "pad_pt": 0.72, "line_spacing": 1.00, "h_pad_dxa": 34,
     },
 }
 
@@ -515,15 +544,31 @@ def _set_cell_width(cell, width_in: float):
     tcW.set(qn("w:type"), "dxa")
 
 
-def add_three_line_csv_table(doc: Document, csv_path: Path, caption: str, note: str = "",
+def _set_cell_margins(cell, left_dxa: int = 50, right_dxa: int = 50, top_dxa: int = 16, bottom_dxa: int = 16):
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcMar = tcPr.find(qn("w:tcMar"))
+    if tcMar is None:
+        tcMar = OxmlElement("w:tcMar")
+        tcPr.append(tcMar)
+    for side, val in (("left", left_dxa), ("right", right_dxa), ("top", top_dxa), ("bottom", bottom_dxa)):
+        el = tcMar.find(qn(f"w:{side}"))
+        if el is None:
+            el = OxmlElement(f"w:{side}")
+            tcMar.append(el)
+        el.set(qn("w:w"), str(val))
+        el.set(qn("w:type"), "dxa")
+
+
+def add_three_line_csv_table(doc: Document, csv_path: Path, caption: str = "", note: str = "",
                              font_size: float = 8.5, font_name: str = "Times New Roman",
                              page_break_before: bool = False):
-    p_cap = doc.add_paragraph()
-    if page_break_before:
-        p_cap.paragraph_format.page_break_before = True
-    p_cap.paragraph_format.space_before = Pt(2); p_cap.paragraph_format.space_after = Pt(4)
-    p_cap.paragraph_format.line_spacing = 1.12; p_cap.paragraph_format.keep_with_next = True
-    add_formatted_runs(p_cap, caption, base_font=font_name, base_size=10.2)
+    if caption:
+        p_cap = doc.add_paragraph()
+        if page_break_before:
+            p_cap.paragraph_format.page_break_before = True
+        p_cap.paragraph_format.space_before = Pt(2); p_cap.paragraph_format.space_after = Pt(4)
+        p_cap.paragraph_format.line_spacing = 1.12; p_cap.paragraph_format.keep_with_next = True
+        add_formatted_runs(p_cap, caption, base_font=font_name, base_size=10.2)
 
     with open(csv_path, "r", encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))
@@ -542,11 +587,18 @@ def add_three_line_csv_table(doc: Document, csv_path: Path, caption: str, note: 
     group_cols = tuple(cfg.get("group_cols", ()))
     col_widths = cfg.get("col_widths")
 
-    # Determine semantic alignment per column (fixes right-aligned prose text!)
-    col_aligns = [
-        _detect_col_alignment(rows[0][ci], [r[ci] for r in rows[1:]], ci)
-        for ci in range(n_cols)
-    ]
+    # Determine semantic alignment per column (with explicit editorial override when configured)
+    align_str = cfg.get("aligns")
+    if align_str and len(align_str) == n_cols:
+        _amap = {"L": WD_ALIGN_PARAGRAPH.LEFT, "R": WD_ALIGN_PARAGRAPH.RIGHT, "C": WD_ALIGN_PARAGRAPH.CENTER}
+        col_aligns = [_amap[ch] for ch in align_str]
+    else:
+        col_aligns = [
+            _detect_col_alignment(rows[0][ci], [r[ci] for r in rows[1:]], ci)
+            for ci in range(n_cols)
+        ]
+    h_pad_dxa = int(cfg.get("h_pad_dxa", 52))
+    v_pad_dxa = 6 if pad_pt <= 0.90 else (12 if pad_pt <= 1.25 else 18)
 
     tbl = doc.add_table(rows=len(rows), cols=n_cols)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -592,11 +644,16 @@ def add_three_line_csv_table(doc: Document, csv_path: Path, caption: str, note: 
             r_idx > 1 and len(group_cols) > 1 and not is_new_primary_group
             and row_vals[group_cols[1]] != rows[r_idx - 1][group_cols[1]]
         )
-        is_hi = (r_idx > 0 and any(
-            (row_vals[ci].strip() in HI_EXACT
-             or row_vals[ci].strip().startswith("This study (Full stack")
-             or row_vals[ci].strip().startswith("QABC + 6 seasonal windows + OGC"))
-            for ci in range(min(4, len(row_vals)))
+        is_tau_tbl = (csv_path.name == "TableS03_presampling_and_tau_sensitivity.csv")
+        is_hi = (r_idx > 0 and (
+            any(row_vals[ci].strip().startswith("Adaptive τ*") or row_vals[ci].strip() == "QABC+Q" for ci in range(min(3, len(row_vals))))
+            if is_tau_tbl else
+            any(
+                (row_vals[ci].strip() in HI_EXACT
+                 or row_vals[ci].strip().startswith("This study (Full stack")
+                 or row_vals[ci].strip().startswith("QABC + 6 windows + OGC"))
+                for ci in range(min(4, len(row_vals)))
+            )
         ))
 
         for c_idx, raw_val in enumerate(row_vals):
@@ -611,12 +668,12 @@ def add_three_line_csv_table(doc: Document, csv_path: Path, caption: str, note: 
             cell = row.cells[c_idx]; cell.text = ""
             if col_widths and len(col_widths) == n_cols:
                 _set_cell_width(cell, col_widths[c_idx])
+            _set_cell_margins(cell, left_dxa=h_pad_dxa, right_dxa=h_pad_dxa, top_dxa=v_pad_dxa, bottom_dxa=v_pad_dxa)
             p = cell.paragraphs[0]
             p.paragraph_format.space_before = Pt(pad_pt); p.paragraph_format.space_after = Pt(pad_pt)
             p.paragraph_format.line_spacing = cell_ls
             p.alignment = col_aligns[c_idx]
             if r_idx == 0:
-                set_cell_shading(cell, "F1F5F9")
                 set_cell_border(cell, top=top_thick, bottom=mid_thin, left=none_b, right=none_b)
             elif r_idx == len(rows) - 1:
                 top_b = grp_sep if (is_new_primary_group or (is_new_sub_group and c_idx >= 1)) else none_b
@@ -628,9 +685,9 @@ def add_three_line_csv_table(doc: Document, csv_path: Path, caption: str, note: 
 
     if note:
         p_n = doc.add_paragraph()
-        p_n.paragraph_format.space_before = Pt(3.5); p_n.paragraph_format.space_after = Pt(2); p_n.paragraph_format.line_spacing = 1.10
+        p_n.paragraph_format.space_before = Pt(3.0); p_n.paragraph_format.space_after = Pt(2); p_n.paragraph_format.line_spacing = 1.08
         p_n.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        add_formatted_runs(p_n, note, base_font=font_name, base_size=8.6)
+        add_formatted_runs(p_n, note, base_font=font_name, base_size=8.2)
 
 
 def fit_figure_width(img_path: Path, max_w: float = 6.25, max_h: float = 7.35) -> float:
@@ -887,7 +944,7 @@ def main():
     main_tables = [
         ("Table1_datasets_cohorts.csv",
          "**Table 1.** Summary of multi-scale cropland topsoil datasets, depth intervals, bulk-density partitioning, and carbon distributions.",
-         "**Notes.** European LUCAS 2018 primary mineral modeling uses SOC ≤ 50 g kg^{-1} (*n* = 7,158); all 7,335 sites (including 177 organic/peaty soils) are examined in Table S13. Measured-BD and Local-RFFRFS PTF-BD subsets are matched from Chen et al. (2024). Suining and Baima (both 0–30 cm) convert SOM to SOC equivalents via SOM × 0.58; using 0.50 linearly scales values by 0.8621 without affecting *R*^{2}, CCC, or rankings."),
+         "**Notes.** European LUCAS 2018 primary mineral modeling uses SOC ≤ 50 g kg^{-1} (*n* = 7,158); all 7,335 sites (including 177 organic/peaty soils) are examined in Table S6. Measured-BD and Local-RFFRFS PTF-BD subsets are matched from Chen et al. (2024). Suining and Baima (both 0–30 cm) convert SOM to SOC equivalents via SOM × 0.58; using 0.50 linearly scales values by 0.8621 without affecting *R*^{2}, CCC, or rankings."),
         ("Table2_compositing_methods.csv",
          "**Table 2.** Standardized symbol definitions for the 16 bare-soil compositing strategies benchmarked across European and Chinese croplands.",
          "**Notes.** Hard-threshold rules (H4–H1, N-rel, N-mod, N-strict, SCMaP) discard sites failing spectral criteria, yielding incomplete European coverage (9.7–87.6%). Discrete fallback strategies (HF, HF-N, HF-mod, HF+Q), barest-pixel selection (BP), unscreened clear-sky medians (C0), and continuous *QABC* / *QABC*+*Q* preserve 100% spatial coverage."),
@@ -896,7 +953,7 @@ def main():
          "**Notes.** Rep MAE reports the mean ± SD across five fixed 100-km spatial-block repeats; OOF metrics evaluate ensemble-mean out-of-fold predictions across repeats. Brackets show 2,000-resample spatial-block BCa 95% confidence intervals for paired *Δ*MAE relative to primary hierarchical fallback (HF); negative values indicate lower error than HF."),
         ("Table4_model_benchmark.csv",
          "**Table 4.** Representative 11-model continental benchmark on the SoilGrids-free 843-feature *QABC*+*Q* stack under 100-km spatial-block, 5-fold, and 10-fold CV, including Gaussian training AIC/BIC for Ridge and PLSR.",
-         "**Notes.** Complete 23-variant benchmark (including ExtraTrees, LightGBM log1p/Huber, PLR-MLP MSE, GW35-GP, MKGP 3-group, Tree stack, and +RK variants) is reported in Table S11. FLAML AutoML was evaluated under nested 100-km spatial-block CV; PTF-free measured-BD stocks (*n* = 2,189) were evaluated under 100-km spatial-block and 5-fold CV."),
+         "**Notes.** Complete 23-variant benchmark (including ExtraTrees, LightGBM log1p/Huber, PLR-MLP MSE, GW35-GP, MKGP 3-group, Tree stack, and +RK variants) is reported in Table S5. FLAML AutoML was evaluated under nested 100-km spatial-block CV; PTF-free measured-BD stocks (*n* = 2,189) were evaluated under 100-km spatial-block and 5-fold CV."),
         ("Table5_literature_comparison.csv",
          "**Table 5.** Contextual comparison with published European and regional satellite bare-soil SOC concentration and stock studies, noting protocol, covariate, and validation differences.",
          "**Notes.** Direct numeric comparisons require accounting for spatial extent, temporal compositing span, predictor provenance (SoilGrids-free here), and validation isolation (100-km spatial blocking versus random k-fold CV)."),
@@ -949,11 +1006,11 @@ def main():
     # 5. Highlights.docx (<= 85 chars incl. spaces!)
     # --------------------------------------------------------------------------
     highlights = [
-        "Hard rules omit 12–90% of EU croplands; 92% of N-strict MAE drop is bias.",
-        "Continuous QABC+Q keeps 100% coverage and beats discrete fallback (p = 38).",
-        "Zero-SoilGrids stacking reaches SOC R² = 0.458 (100-km) and 0.502 (10-fold).",
-        "SOC stock R² reaches 0.492 (100-km), 0.533 (10-fold), and 0.525 (5-fold core BD).",
-        "Suining 10 m QABC+Q prevents 24–72% pixel loss (R² = 0.469; 90.6% PI90).",
+        "Continuous softmax compositing (QABC+Q) achieves 100% coverage and higher R².",
+        "Binary masks omit 12–90% of EU croplands, biasing SOC lower by 2.30–4.73 g kg⁻¹.",
+        "Exposure-quality features boost skill while QABC+Q stays robust to index weights.",
+        "SoilGrids-free stacking achieves R² = 0.502 (SOC) and 0.533 (stock) over Europe.",
+        "At 10 m in Suining, QABC+Q eliminates 24–72% map gaps (R² = 0.469, 90.6% PI90).",
     ]
     print("Highlights character check (Elsevier limit <= 85 chars incl. spaces):")
     for idx, h in enumerate(highlights, 1):
@@ -1017,7 +1074,7 @@ def main():
     print(f"Saved: {PKG_DIR / 'Declaration_of_competing_interest.docx'}")
 
     # --------------------------------------------------------------------------
-    # 8, 9, 10. Supplementary_Figures.docx, Supplementary_Tables.docx, AND combined Supplementary_Material.docx
+    # 8. SINGLE UNIFIED Supplementary_Material.docx (S1–S2 Methods + S3 Figs S1–S6 Portrait + S4 Tables S1–S9 Landscape)
     # --------------------------------------------------------------------------
     supp_raw = (MS_DIR / "Supplementary_Master.md").read_text(encoding="utf-8")
     s_methods_md = supp_raw.split("## Section S3. Supplementary Figure Captions")[0].strip()
@@ -1028,60 +1085,108 @@ def main():
         "FigS3_lro_aoa.png",
         "FigS4_baima_stress_test.png",
         "FigS5_decile_bias_attenuation.png",
+        "FigS6_pixel_mechanism_cases.png",
     ]
     assert len(s_caps) == len(supp_figs)
-    s_tab_caps = [l.strip()[2:].strip() for l in supp_raw.splitlines() if l.strip().startswith("- **Table S")]
-    supp_table_files = sorted(p.name for p in TAB_DIR.glob("TableS*.csv"))
-    assert len(s_tab_caps) == len(supp_table_files)
 
-    # 8a. Split Supplementary_Figures.docx (A4 Portrait, 1 figure/page, 5 pages!)
-    doc_sf = setup_doc_base("Times New Roman", 10.5, margin_in=0.95, line_spacing=1.35, landscape=False, line_numbers=True)
-    for idx_sf, (fn, cap) in enumerate(zip(supp_figs, s_caps)):
-        add_figure_page(doc_sf, FIG_DIR / fn, cap, own_page=(idx_sf > 0), max_w=6.25, max_h=7.30, cap_size=10.5, cap_spacing=1.38)
-    doc_sf.save(PKG_DIR / "Supplementary_Figures.docx")
-    print(f"Saved split Supplementary Figures (5 pages): {PKG_DIR / 'Supplementary_Figures.docx'}")
+    # 9 single-frame wide supplementary tables strictly matching first appearance (Tables S1–S9; ZERO stacked sub-panels!)
+    supp_tables_spec: list[tuple[str, str, str]] = [
+        (
+            "TableS01_retention_and_selection_bias.csv",
+            "**Table S1.** Cropland retention, carbon shifts, and agronomic–geographic selectivity across seven discrete bare-soil screening rules (*n* = 7,158).",
+            "**Notes.** Mean SOC / Stock reports gravimetric SOC concentration (g kg^{-1}) / matched SOC stock (Mg C ha^{-1}); overall European mineral means are 16.16 g kg^{-1} (*n* = 7,158), 32.77 Mg C ha^{-1} (all matched, *n* = 6,128), and 33.21 Mg C ha^{-1} (measured BD, *n* = 2,189). Stratum rows report site retention percentages (%) under each rule; the complete 41-crop LUCAS breakdown is archived in the accompanying reproducibility repository.",
+        ),
+        (
+            "TableS02_cohorts_and_statistical_tests.csv",
+            "**Table S2.** Controlled cohort bias decomposition (Cohorts C, IPW, and A) and formal paired statistical inference across SOC concentration and stock.",
+            "**Notes.** Sites *n* lists Conc. / Stock / Meas.-BD counts (476 / 436 / 366 100-km spatial blocks). For Cohorts C and A, MAE cells report repeat-mean MAE (RMSE) in g kg^{-1} or Mg C ha^{-1}, and *R*^{2} cells report repeat-mean *R*^{2} (out-of-fold IPW-reweighted MAE for Cohort C; IPW Kish *n*_{eff} spans 509–5,381 for Conc., 458–4,597 for Stock, and 167–1,644 for Meas.-BD). For paired blocks (covering all 40 primary hypotheses), cells report *Δ*MAE [2,000-resample spatial-block BCa 95% CI] and Benjamini–Hochberg FDR-adjusted block-paired Wilcoxon *q* (Diebold–Mariano *t*).",
+        ),
+        (
+            "TableS03_presampling_and_tau_sensitivity.csv",
+            "**Table S3.** Pre-sampling temporal window check and fixed-temperature (*τ*) versus inner-fold adaptive (*τ*^{∗}) sensitivity across spectral-only and multi-covariate suites.",
+            "**Notes.** Pre-sampling rows restrict Sentinel-2 observations to acquisition date ≤ LUCAS survey date (*n* = 7,157; Spec+Env Conc. cells report MAE (RMSE) in g kg^{-1} and *R*^{2} (CCC)). Temperature-grid rows report 5-fold × 5-repeat 100-km spatial-block CV ensemble-mean OOF MAE (repeat-mean MAE) and OOF *R*^{2} (CCC); median *N*_{eff} reports Conc. (Stock) values, and Adaptive *τ*^{∗} parentheses list median fold-selected *τ*^{∗} across SpecOnly Conc. / Spec+Env Conc. / Spec+Env Stock.",
+        ),
+        (
+            "TableS04_multisource_843_ablations.csv",
+            "**Table S4.** Enriched 843-feature head-to-head comparisons, seven-stage cumulative ablation, and scale-free drop-one-modality ablation.",
+            "**Notes.** Head-to-head rows compare 4-model ensembles on *QABC*+*Q* (*p* = 843) versus HF and C0 (*p* = 806) with 2,000-resample BCa 95% CIs; 5-fold *Δ*MAE [95% CI] (*p*_{boot}) values are −0.0138 [−0.0258, −0.0017] (*p* = 0.021) vs. HF and −0.0119 [−0.0244, +0.0009] (*p* = 0.067) vs. C0 for Conc., and −0.0151 [−0.0364, +0.0068] (*p* = 0.165) vs. HF and −0.0227 [−0.0445, −0.0029] (*p* = 0.034) vs. C0 for Stock. Seven-stage rows report fixed-LightGBM 100-km *R*^{2} (CCC), 100-km MAE, and 5-fold *R*^{2} (*R*^{2}_{log1p}). Drop-one-modality rows report remaining *R*^{2} (*ΔR*^{2} loss) and *Δ*MAE increase when removing each modality from the full 843-feature reference.",
+        ),
+        (
+            "TableS05_all23_models_benchmark.csv",
+            "**Table S5.** Complete 23-variant continental model benchmark across SOC concentration and stock cohorts, with linear information criteria and MKGP kernel variance diagnostics.",
+            "**Notes.** Units: g kg^{-1} for Conc. (*n* = 7,158) and Mg C ha^{-1} for Stock (*n* = 6,128) and Meas.-BD (*n* = 2,189). Full stack 10-fold *R*^{2}_{log1p} = 0.542 (Conc.) and 0.562 (Stock). Gaussian training AIC / BIC: Ridge = 21,153 / 22,761 (Conc.), 23,854 / 25,385 (Stock), 8,549 / 9,464 (Meas.-BD); PLSR = 21,047 / 21,140, 23,615 / 23,722, 8,459 / 8,509. Diagnostic MKGP (11-mod.) Type-II MLL learned kernel variances under 100-km spatial CV (Conc. / Stock / Meas.-BD): Landsat-5/7 0.975 / 0.614 / 0.315, Climate 0.280 / 0.211 / 0.298, AE pt 0.222 / 0.287 / 0.252, AE 1 km 0.160 / 0.132 / 0.168, *QABC*×Spatial 0.159 / 0.126 / 0.052, Land/crop 0.103 / 0.087 / 0.126, S2 (17–20) 0.092 / 0.099 / 0.191, MODIS 0.085 / 0.056 / 0.066, S2×Spatial 0.084 / 0.104 / 0.106, L8×Spatial 0.083 / 0.090 / 0.040, Topo/SAR 0.060 / 0.043 / 0.065, *QABC* 0.059 / 0.051 / 0.226, Spatial 0.051 / 0.064 / 0.098, S2 pctls 0.037 / 0.032 / 0.029, L8 (13–18) 0.032 / 0.033 / 0.022, AE×Spatial 0.029 / 0.025 / 0.021, and Noise 0.167 / 0.189 / 0.119.",
+        ),
+        (
+            "TableS06_sensitivity_7335_and_repeats.csv",
+            "**Table S6.** Continental robustness checks: full *n* = 7,335 all-cropland sensitivity (including all 177 organic/peaty soils > 50 g kg^{-1}) and held-out spatial-block repetitions (repeats 1–4).",
+            "**Notes.** All-cropland models were trained on all 7,335 LUCAS 2018 sites and evaluated both overall and separately on the 7,158 mineral (≤ 50 g kg^{-1}) and 177 organic (> 50 g kg^{-1}) slices. Held-out repeats 1–4 evaluate the locked 3-model stack (LightGBM + GW-GP) on four independent 100-km spatial-block partitions never touched during architecture development.",
+        ),
+        (
+            "TableS07_weights_and_sobol_pawn.csv",
+            "**Table S7.** Objective bare-soil index weighting schemes, non-water collinearity (VIF), and Sobol/PAWN global sensitivity analysis.",
+            "**Notes.** Weight rows list fold-averaged index weights and 5 × 5 100-km spatial CV repeat-mean MAE (OOF *R*^{2}); paired *Δ*MAE vs. Literature [95% CI] spans −0.021 to +0.010 g kg^{-1} for Conc. (range 0.033 g kg^{-1}), +0.002 to +0.036 Mg C ha^{-1} for all Stock (range 0.038 Mg C ha^{-1}), and +0.041 to +0.087 Mg C ha^{-1} for Measured-BD Stock (MAE 9.504–9.593, range 0.089 Mg C ha^{-1}; all four 95% CIs span zero). Sobol indices use 2,560 spatial-CV evaluations per target (*S*_{1}, *S*_{T} ± 95% CI; MAE SD = 0.020 g kg^{-1} and 0.036 Mg C ha^{-1}); PAWN uses 1,000 Latin-hypercube draws per target.",
+        ),
+        (
+            "TableS08_vif_and_lro_aoa.csv",
+            "**Table S8.** Within-fold collinearity pruning ablation and Leave-Biogeographic-Region-Out (LRO) extrapolation with Meyer–Pebesma AOA stratification.",
+            "**Notes.** Collinearity pruning rows report mean feature count (Conc./Stock), median max VIF (∞ denotes exact linear dependence BIO7 = BIO5 − BIO6), repeat-mean MAE and *R*^{2}, TreeSHAP Kendall's *τ* (top-10 Jaccard overlap), and paired *Δ*MAE vs. All 38 [95% CI]. LRO rows list held-out zone *n* (Conc. / Stock), % in AOA (Conc. / Stock), MAE, *R*^{2}, Bias (Bias^{2}/MSE%), and MAE inside / outside AOA across baseline (*p* = 31–38) and enriched (*p* = 843) models.",
+        ),
+        (
+            "TableS09_suining_baima_field_benchmarks.csv",
+            "**Table S9.** Field-scale cross-validation benchmarks across Suining (10 m single-composite and multi-season suites, *n* = 208) and Baima (*n* = 65).",
+            "**Notes.** For Suining (100-m buffered) and Baima (20-m buffered) single-composite rows, Cols. 4–5 report Ridge and LightGBM OOF *R*^{2} (OOF MAE, g kg^{-1}), while Cols. 7–8 report Ridge OOF *R*^{2} and OOF MAE (repeat-mean RMSE, g kg^{-1}). For Suining 10 m multi-season rows, Cols. 4–6 report individual RF, ET, and CatBoost / MKGP *R*^{2}, and Cols. 7–9 report ensemble Stack OOF *R*^{2}, OOF MAE (OOF RMSE, g kg^{-1}), and OOF CCC (including the deployed 10 m GW-GP mapping blend).",
+        ),
+    ]
 
-    # 8b. Split Supplementary_Tables.docx (Methods Portrait + Tables S1–S19 Landscape!)
-    doc_st = setup_doc_base("Times New Roman", 10.5, margin_in=0.95, line_spacing=1.25, landscape=False, line_numbers=True)
-    render_md_paragraphs(doc_st, s_methods_md, "Times New Roman", 10.5, body_spacing=1.25, is_cn=False)
-    sec_land = doc_st.add_section(WD_SECTION.NEW_PAGE)
-    configure_section(sec_land, landscape=True, margin_in=0.80, line_numbers=True)
-    p_sth = doc_st.add_paragraph()
-    add_formatted_runs(p_sth, "Supplementary Tables (Tables S1–S19)", base_size=12.5, base_bold=True, color=RGBColor(0x1E, 0x29, 0x3B))
-    for idx_st, (fn, cap) in enumerate(zip(supp_table_files, s_tab_caps)):
-        add_three_line_csv_table(doc_st, TAB_DIR / fn, cap, font_size=7.8, page_break_before=(idx_st > 0))
-    doc_st.save(PKG_DIR / "Supplementary_Tables.docx")
-    print(f"Saved split Supplementary Methods & Landscape Tables: {PKG_DIR / 'Supplementary_Tables.docx'}")
+    # Verify every TableS*.csv is included exactly once (EXACTLY 9 CSVs!)
+    referenced_supp_csvs = sorted(fn for fn, _, _ in supp_tables_spec)
+    actual_supp_csvs = sorted(p.name for p in TAB_DIR.glob("TableS*.csv"))
+    assert len(actual_supp_csvs) == 9 and referenced_supp_csvs == actual_supp_csvs, (
+        f"Supplementary CSV mismatch: {referenced_supp_csvs} vs {actual_supp_csvs}"
+    )
 
-    # 8c. Combined Supplementary_Material.docx (Portrait Methods + Portrait Figs S1–S5 + Landscape Tables S1–S19!)
+    # Remove any stale split Supplementary_Figures.docx / Supplementary_Tables.docx
+    for d_clean in (PKG_DIR, MS_DIR):
+        for stale_supp in ("Supplementary_Figures.docx", "Supplementary_Tables.docx"):
+            sp = d_clean / stale_supp
+            if sp.exists():
+                sp.unlink()
+
+    # Build SINGLE unified Supplementary_Material.docx with EXACTLY 9 Word table frames!
     doc_sm = setup_doc_base("Times New Roman", 10.5, margin_in=0.95, line_spacing=1.25, landscape=False, line_numbers=True)
     render_md_paragraphs(doc_sm, s_methods_md, "Times New Roman", 10.5, body_spacing=1.25, is_cn=False)
     p_sfh = doc_sm.add_paragraph()
     p_sfh.paragraph_format.page_break_before = True
     p_sfh.paragraph_format.space_after = Pt(4); p_sfh.paragraph_format.keep_with_next = True
-    add_formatted_runs(p_sfh, "Section S3. Supplementary Figures (Figs. S1–S5)", base_size=12.5, base_bold=True, color=RGBColor(0x1E, 0x29, 0x3B))
+    add_formatted_runs(p_sfh, "Section S3. Supplementary Figures (Figs. S1–S6)", base_size=12.5, base_bold=True, color=RGBColor(0x1E, 0x29, 0x3B))
     for idx_sf, (fn, cap) in enumerate(zip(supp_figs, s_caps)):
         add_figure_page(doc_sm, FIG_DIR / fn, cap, own_page=(idx_sf > 0), max_w=6.25, max_h=7.00 if idx_sf == 0 else 7.30, cap_size=10.2, cap_spacing=1.35)
     sec_sm_land = doc_sm.add_section(WD_SECTION.NEW_PAGE)
     configure_section(sec_sm_land, landscape=True, margin_in=0.80, line_numbers=True)
     p_sth2 = doc_sm.add_paragraph()
-    add_formatted_runs(p_sth2, "Section S4. Supplementary Tables (Tables S1–S19)", base_size=12.5, base_bold=True, color=RGBColor(0x1E, 0x29, 0x3B))
-    for idx_st, (fn, cap) in enumerate(zip(supp_table_files, s_tab_caps)):
-        add_three_line_csv_table(doc_sm, TAB_DIR / fn, cap, font_size=7.8, page_break_before=(idx_st > 0))
+    p_sth2.paragraph_format.space_after = Pt(4); p_sth2.paragraph_format.keep_with_next = True
+    add_formatted_runs(p_sth2, "Section S4. Supplementary Tables (Tables S1–S9)", base_size=12.5, base_bold=True, color=RGBColor(0x1E, 0x29, 0x3B))
+    for idx_st, (csv_fn, main_cap, note_txt) in enumerate(supp_tables_spec):
+        add_three_line_csv_table(
+            doc_sm, TAB_DIR / csv_fn, caption=main_cap, note=note_txt,
+            font_size=7.4, page_break_before=(idx_st > 0),
+        )
+    assert len(doc_sm.tables) == 9, f"Expected EXACTLY 9 tables in Supplementary_Material.docx, got {len(doc_sm.tables)}!"
     doc_sm.save(PKG_DIR / "Supplementary_Material.docx")
     shutil.copy2(PKG_DIR / "Supplementary_Material.docx", MS_DIR / "Supplementary_Material.docx")
-    print(f"Saved combined Supplementary Material: {PKG_DIR / 'Supplementary_Material.docx'}")
+    print(f"Saved SINGLE unified Supplementary Material (EXACTLY {len(doc_sm.tables)} tables, S1–S9): {PKG_DIR / 'Supplementary_Material.docx'}")
 
     # --------------------------------------------------------------------------
-    # 11. 投稿前作者核对单.docx (matching user's exact reference!)
+    # 9. 投稿前作者核对单.docx (Geoderma submission + OA APC confirmation!)
     # --------------------------------------------------------------------------
     doc_chk = setup_doc_base("SimSun", 10.5, margin_in=0.90, line_spacing=1.28, landscape=False, line_numbers=False)
     p = doc_chk.add_paragraph()
-    add_formatted_runs(p, "**投稿前作者核对单（英文期刊投稿通用版）**", base_font="SimSun", base_size=14.0, base_bold=True, color=RGBColor(0x0F, 0x17, 0x2A))
+    add_formatted_runs(p, "**投稿前作者核对单（*Geoderma* 投稿定稿版）**", base_font="SimSun", base_size=14.0, base_bold=True, color=RGBColor(0x0F, 0x17, 0x2A))
     for item in [
         f"**论文题目：** {ms_title}",
-        "**投稿目标期刊：** *CATENA*（Elsevier Editorial Manager；`Cover_letter.docx` 已正式定稿为 *CATENA*）",
-        "**投稿前待作者最终确认 3 项：** （1）按 *CATENA* 投稿系统槽位选择合并版（`Supplementary_Material.docx`）或拆分版（`Supplementary_Figures.docx` + `Supplementary_Tables.docx`）补充材料上传；（2）请通讯作者召集 12 位共同作者逐一确认下表英文署名、单位、CRediT 分工与投稿授权；（3）请袁飞老师（Minnesota State）通读定稿引言与讨论的母语表达，并在后续若有睢宁县域深化专题稿件时保持范围边界与互引清晰。",
+        "**投稿目标期刊：** *Geoderma*（Elsevier Editorial Manager；`Cover_letter.docx` 已正式面向 *Geoderma* Editors-in-Chief 定稿，并明确呼应发表于 *Geoderma* 的 Dvorakova et al., 2023、van Wesemael et al., 2024 与 Karlshöfer et al., 2025）",
+        "**补充材料形态（单件统一版）：** 全部补充方法（Sections S1–S2）、6 张补充附图（Figs. S1–S6）与 9 张单框宽版主题附表（Tables S1–S9，共 9 张规范三线表、零堆叠子面板）已统一合并于单一文件 `Supplementary_Material.docx` 中，直接单件上传即可。",
+        "**投稿前待作者最终确认 4 项：** （1）请通讯作者曹强教授确认 *Geoderma* Gold Open Access 版面费（APC）经费覆盖渠道；（2）请通讯作者召集 12 位共同作者逐一确认下表英文署名、单位、CRediT 分工与投稿授权；（3）请袁飞老师（Minnesota State）通读定稿引言与讨论的母语表达；（4）后续如另投睢宁县域深化专题稿件，提前明确两篇稿件的范围边界与互引关系。",
         "**GitHub 公开仓库地址：** https://github.com/javelchen/qabc-bare-soil-soc（录用后补充 Zenodo DOI）",
     ]:
         p = doc_chk.add_paragraph()
@@ -1111,38 +1216,20 @@ def main():
             cell = t_au.rows[ri].cells[ci]; cell.text = ""
             p = cell.paragraphs[0]
             p.paragraph_format.space_before = Pt(2); p.paragraph_format.space_after = Pt(2); p.paragraph_format.line_spacing = 1.08
-            if ri == 0:
-                set_cell_shading(cell, "F1F5F9")
             set_cell_border(cell, top=b_thin, bottom=b_thin, left=b_thin, right=b_thin)
             add_formatted_runs(p, v, base_font="SimSun", base_size=8.8, base_bold=(ri == 0))
     doc_chk.save(PKG_DIR / "投稿前作者核对单.docx")
     print(f"Saved: {PKG_DIR / '投稿前作者核对单.docx'}")
 
     # --------------------------------------------------------------------------
-    # 12. Manuscript_中文审阅版.docx
+    # 12. Manuscript_中文审阅版.docx (100% verbatim full Chinese translation + OMML equations)
     # --------------------------------------------------------------------------
-    cn_raw = (MS_DIR / "Manuscript_CN_Master.md").read_text(encoding="utf-8")
-    doc_cn = setup_doc_base("SimSun", 10.5, margin_in=0.95, line_spacing=1.3, landscape=False, line_numbers=False)
-    render_md_paragraphs(doc_cn, cn_raw, "SimSun", 10.5, body_spacing=1.3, is_cn=True)
-    doc_cn.add_page_break()
-    p_cf = doc_cn.add_paragraph()
-    add_formatted_runs(p_cf, "核心代表性图表预览（全套 14 张 100% 新罗马加粗高清原图见 Figures.docx、Supplementary_Figures.docx 与 Figures/ 文件夹）",
-                       base_font="SimSun", base_size=11.0, base_bold=True)
-    add_figure_page(doc_cn, FIG_DIR / "Fig01_study_workflow.png", "**图 1.** 连续质量感知裸土合成与数字土壤制图总体技术路线图（100% 新罗马加粗）。", own_page=False, max_w=6.2, max_h=6.8, font_name="SimSun", cap_size=9.5)
-    add_figure_page(doc_cn, FIG_DIR / "Fig05_scatter_1to1_matrix.png", "**图 5.** 欧洲矿质耕地 SOC 含量（上行）与碳储量（下行）1:1 密度散点图：基线 HF（左列，p = 31）→ 843 维全栈集成（中列 100 km 空间块、右列 10 折 CV）。", own_page=True, max_w=6.2, max_h=6.8, font_name="SimSun", cap_size=9.5)
-    add_figure_page(doc_cn, FIG_DIR / "Fig08_suining_10m_maps.png", "**图 8.** 江苏睢宁 10 m 全覆盖田块制图（3.081 km^{2}，30,809 像元，0–30 cm）：(a) N-strict 通过期数（0 期缺失占耕地 42.1%）；(b) 八指数分级硬阈值最严格通过等级（H1 缺失 72.1%，H2 缺失 24.1%）；(c) QABC+Q 全覆盖预测 SOC 等效含量；(d) 局部加权交叉共形 90% 预测区间宽度与 AOA 边界（AOA 内占 87.3%，折外 90% PI 覆盖率 90.6%，灰底黑框标示 AOA 外区域）。", own_page=True, max_w=6.1, max_h=7.0, font_name="SimSun", cap_size=9.5)
-    doc_cn.save(MS_DIR / "Manuscript_中文审阅版.docx")
+    import importlib, sys
+    if str(CODE_DIR) not in sys.path:
+        sys.path.insert(0, str(CODE_DIR))
+    cn_mod = importlib.import_module("18_build_cn_full_docx")
     backup_if_has_comments(PKG_DIR / "Manuscript_中文审阅版.docx")
-    try:
-        shutil.copy2(MS_DIR / "Manuscript_中文审阅版.docx", PKG_DIR / "Manuscript_中文审阅版.docx")
-        old_cn_alt = PKG_DIR / "Manuscript_中文审阅版_更新版.docx"
-        if old_cn_alt.exists():
-            old_cn_alt.unlink()
-        print(f"Saved: {PKG_DIR / 'Manuscript_中文审阅版.docx'}")
-    except PermissionError:
-        alt_cn = PKG_DIR / "Manuscript_中文审阅版_更新版.docx"
-        shutil.copy2(MS_DIR / "Manuscript_中文审阅版.docx", alt_cn)
-        print(f"WARNING: Manuscript_中文审阅版.docx is currently open in WPS/Word; saved updated copy to {alt_cn}")
+    cn_mod.main()
 
     # --------------------------------------------------------------------------
     # 13. Standalone High-Res Figures/ folder (ALL 14 figures: PNG + PDF + SVG!)
@@ -1156,10 +1243,10 @@ def main():
         for fp in sorted(FIG_DIR.glob(ext)):
             shutil.copy2(fp, pkg_figs / fp.name)
             copied_figs += 1
-    print(f"Staged standalone Figures/ folder: {copied_figs} files (14 figures × PNG/PDF/SVG)")
+    print(f"Staged standalone Figures/ folder: {copied_figs} files (15 figures × PNG/PDF/SVG)")
 
     # --------------------------------------------------------------------------
-    # 14. Sanitized MIT Reproducibility bundle (work/release + Geoderma_最终投稿完整包/Reproducibility)
+    # 14. Sanitized MIT Reproducibility bundle (work/release + CATENA_最终投稿完整包/Reproducibility)
     # --------------------------------------------------------------------------
     rel_code = REL_DIR / "code"
     if rel_code.exists():
@@ -1177,53 +1264,66 @@ def main():
         "08r_plr_mlp_fast_4090.py", "08s_panel_and_flaml.py", "08t_enriched_head2head.py", "08u_suining_gwgp_fast.py",
         "09_collinearity_shap.py", "10_stats_and_regions.py", "11_suining_10m_and_baima_supp.py",
         "11b_suining_10m_upgrade.py", "13_tables.py", "14_build_manifest.py", "15_verify_citations.py",
-        "16_build_submission_bundle.py", "17_revision_supplements.py", "metrics_lib.py", "qabc_engine.py",
+        "16_build_submission_bundle.py", "17_revision_supplements.py", "18_build_cn_full_docx.py",
+        "19_tau_ablation_and_pixel_cases.py", "20_build_merged_pdf.py", "metrics_lib.py", "qabc_engine.py",
     ]
-    def sanitize_public_py(txt: str) -> str:
+    def sanitize_public_py(txt: str, fname: str = "") -> str:
         """Remove local Windows paths and personal GEE project IDs from public release code copies."""
         out = txt
+        gee_id = "ee-" + "xionghaichen533"
+        drv_e = "E:" + "\\"
+        drv_ef = "E:" + "/"
+        drv_ef_lo = "e:" + "/"
         # Replace hardcoded GEE project IDs with environment variable lookup
-        out = out.replace('ee.Initialize(project=os.environ.get("GEE_PROJECT", "YOUR_GEE_PROJECT_ID"))',
+        out = out.replace(f'ee.Initialize(project="{gee_id}")',
                           'ee.Initialize(project=os.environ.get("GEE_PROJECT", "YOUR_GEE_PROJECT_ID"))')
-        out = out.replace("project='YOUR_GEE_PROJECT_ID'", "project='YOUR_GEE_PROJECT_ID'")
+        out = out.replace(f"project='{gee_id}'", "project='YOUR_GEE_PROJECT_ID'")
         # Replace hardcoded local Windows cache/data paths with env-var relative defaults
-        out = out.replace(r'Path(os.environ.get("QABC_CACHE_DIR", "./cache")) / "suining_10m_maps"',
+        out = out.replace(f'Path(r"{drv_e}Research_Cache\\bare_soil_rebuild\\suining_10m_maps")',
                           'Path(os.environ.get("QABC_CACHE_DIR", "./cache")) / "suining_10m_maps"')
-        out = out.replace(r'Path(os.environ.get("QABC_CACHE_DIR", "./cache"))',
+        out = out.replace(f'Path(r"{drv_e}Research_Cache\\bare_soil_rebuild")',
                           'Path(os.environ.get("QABC_CACHE_DIR", "./cache"))')
-        out = out.replace(r'Path(os.environ.get("QABC_CACHE_DIR", "./cache")) / "backups"',
+        out = out.replace(f'Path(r"{drv_e}Research_Cache\\Temp\\user_comment_backups")',
                           'Path(os.environ.get("QABC_CACHE_DIR", "./cache")) / "backups"')
-        out = out.replace(r'Path(os.environ.get("QABC_DATA_DIR", "./data")) / "map_v5_10m" / "daily_raw"',
+        out = out.replace(f'Path(r"{drv_e}Research_Cache\\Temp\\pdf_merge")',
+                          'Path(os.environ.get("QABC_CACHE_DIR", "./cache")) / "pdf_merge"')
+        out = out.replace(f'Path(r"{drv_e}05_用户数据\\论文修改\\rerun_work\\data\\map_v5_10m\\daily_raw")',
                           'Path(os.environ.get("QABC_DATA_DIR", "./data")) / "map_v5_10m" / "daily_raw"')
-        out = out.replace(r'Path(os.environ.get("QABC_DATA_DIR", "./data")) / "map_v5_10m"',
+        out = out.replace(f'Path(r"{drv_e}05_用户数据\\论文修改\\rerun_work\\data\\map_v5_10m")',
                           'Path(os.environ.get("QABC_DATA_DIR", "./data")) / "map_v5_10m"')
-        out = out.replace(r'Path(os.environ.get("QABC_DATA_DIR", "./data")) / "annual_v3" / "analysis_table.csv"',
+        out = out.replace(f'Path(r"{drv_e}05_用户数据\\论文修改\\rerun_work\\data\\annual_v3\\analysis_table.csv")',
                           'Path(os.environ.get("QABC_DATA_DIR", "./data")) / "annual_v3" / "analysis_table.csv"')
-        out = out.replace(r'Path(os.environ.get("QABC_DATA_DIR", "./data"))',
+        out = out.replace(f'Path(r"{drv_e}05_用户数据\\论文修改\\rerun_work\\data")',
                           'Path(os.environ.get("QABC_DATA_DIR", "./data"))')
-        out = out.replace(r'pd.read_csv(Path(os.environ.get("QABC_DATA_DIR", "./data")) / "annual_v3" / "analysis_table.csv")',
+        out = out.replace(f'pd.read_csv(r"{drv_e}05_用户数据\\论文修改\\rerun_work\\data\\annual_v3\\analysis_table.csv")',
                           'pd.read_csv(Path(os.environ.get("QABC_DATA_DIR", "./data")) / "annual_v3" / "analysis_table.csv")')
         # Sanitize docstring/comment path mentions cleanly
-        out = out.replace(r"./cache", "./cache")
-        out = out.replace(r"./cache", "./cache")
-        out = out.replace(r"python", "python")
-        out = out.replace(r"./submission_package/", "./submission_package/")
-        out = out.replace(r"on local cache):", "on local cache):")
+        out = out.replace(f"{drv_e}Research_Cache\\Temp\\pdf_merge", "./cache/pdf_merge")
+        out = out.replace(f"{drv_ef}Research_Cache/Temp/pdf_merge/", "./cache/pdf_merge/")
+        out = out.replace(f"{drv_e}Research_Cache\\bare_soil_rebuild", "./cache")
+        out = out.replace(f"{drv_e}Research_Cache", "./cache")
+        out = out.replace(f"{drv_e}05_用户数据\\论文修改\\rerun_work\\.venv_foundation\\Scripts\\python.exe", "python")
+        out = out.replace(f"{drv_ef_lo}01_科研项目/论文裸土等级划分修改/CATENA_最终投稿完整包/", "./submission_package/")
+        out = out.replace(f"{drv_ef_lo}01_科研项目/论文裸土等级划分修改/Geoderma_最终投稿完整包/", "./submission_package/")
+        out = out.replace(f"on {drv_e}):", "on local cache):")
         # Ensure `import os` exists if `os.environ` was introduced
         if "os.environ" in out and not re.search(r"^\s*import\s+os\b", out, re.M):
             out = re.sub(r"(from __future__ import annotations\s*\n)", r"\1\nimport os\n", out, count=1)
             if not re.search(r"^\s*import\s+os\b", out, re.M):
                 out = "import os\n" + out
+        bad_pat = re.compile(r"[Ee]:[/\\]|" + gee_id)
+        m_bad = bad_pat.search(out)
+        assert m_bad is None, f"Unsanitized private token {m_bad.group(0)!r} in {fname}!"
         return out
 
     copied = 0
     for fn in real_prod_scripts:
         src = CODE_DIR / fn
         assert src.exists(), f"Missing production script for release: {src}"
-        (rel_code / fn).write_text(sanitize_public_py(src.read_text(encoding="utf-8")), encoding="utf-8")
+        (rel_code / fn).write_text(sanitize_public_py(src.read_text(encoding="utf-8"), fn), encoding="utf-8")
         copied += 1
     for fpy in sorted((CODE_DIR / "12_figures").glob("*.py")):
-        (rel_figs / fpy.name).write_text(sanitize_public_py(fpy.read_text(encoding="utf-8")), encoding="utf-8")
+        (rel_figs / fpy.name).write_text(sanitize_public_py(fpy.read_text(encoding="utf-8"), fpy.name), encoding="utf-8")
         copied += 1
 
     # Stage all 24 non-identifying aggregated CSV tables for independent verification
@@ -1242,7 +1342,7 @@ def main():
     cfg_pub = re.sub(r'lucas_bd_local_rffrfs:.*', 'lucas_bd_local_rffrfs: "./data/LUCAS_SOIL_2018_BD_SOCS_Local-RFFRFS.csv"', cfg_pub)
     cfg_pub = re.sub(r'lucas_bd_tptf4:.*', 'lucas_bd_tptf4: "./data/LUCAS_SOIL_2018_BD_SOCS_T-PTF4.csv"', cfg_pub)
     cfg_pub = re.sub(r'orig_lucas_dir:.*', 'orig_lucas_dir: "./data/lucas_legacy_audit"', cfg_pub)
-    assert "E:/" not in cfg_pub and "E:\\" not in cfg_pub and "e:/" not in cfg_pub
+    assert not re.search(r"[Ee]:[/\\]", cfg_pub)
     (REL_DIR / "config.yaml").write_text(cfg_pub, encoding="utf-8")
 
     rel_splits = REL_DIR / "splits"
@@ -1261,7 +1361,7 @@ def main():
                 return [_strip_paths(x) for x in obj]
             return obj
         man_clean = json.dumps(_strip_paths(man_obj), indent=2, ensure_ascii=False)
-        assert "E:\\" not in man_clean and "e:\\" not in man_clean
+        assert not re.search(r"[Ee]:[/\\]", man_clean)
         (REL_DIR / "run_manifest.json").write_text(man_clean, encoding="utf-8")
 
     readme_txt = f"""# QABC-DSM: Continuous Quality-Aware Sentinel-2 Bare-Soil Compositing & Cropland SOC Mapping
@@ -1274,9 +1374,9 @@ Official reproducible code repository (**https://github.com/javelchen/qabc-bare-
 ## Repository Layout
 
 ```text
-├── code/                  # 49 privacy-sanitized Python scripts (GEE, QABC+Q, GSA, 14-model stacking, figures, tables)
-│   └── 12_figures/        # 14 publication-grade 600 DPI figure generation scripts
-├── results_aggregated/    # 24 frozen, non-identifying aggregated summary CSV tables (Tables 1–5 & Tables S1–S19)
+├── code/                  # 53 privacy-sanitized Python scripts (GEE, QABC+Q, GSA, 14-model stacking, figures, tables)
+│   └── 12_figures/        # 15 publication-grade 600 DPI figure generation scripts
+├── results_aggregated/    # 15 non-identifying aggregated CSV tables (Tables 1–5, single-frame Tables S1–S9 & full 41-crop archival table)
 ├── splits/                # Fixed 5-repeat 100-km spatial-block CV assignments for public LUCAS 2018 IDs (n = 7,335)
 ├── config.yaml            # Relative-path experimental configuration
 ├── environment.yml        # Conda/Python environment specification
@@ -1314,7 +1414,8 @@ All scripts use relative defaults (`./data`, `./cache`) that can be overridden v
    - `17_revision_supplements.py`: Drop-one-modality ablation, 843-feature LRO+AOA, full `n = 7,335` sensitivity (incl. organic soils), held-out `rep1–rep4` spatial-block validation, and decile attenuation analysis.
 4. **Interpretability, Regional Transfer & 10 m Operational Mapping**
    - `09_collinearity_shap.py`, `10_stats_and_regions.py`: 4-tier `VIF` ablation, `VIF < 5` `TreeSHAP`, LRO+AOA, and 40-hypothesis BH-FDR table.
-   - `08i_suining_multiseason_060.py`, `08n_suining_mkgp_stack.py`, `08u_suining_gwgp_fast.py`, `11_suining_10m_and_baima_supp.py`, `11b_suining_10m_upgrade.py`: Suining 10 m wall-to-wall mapping, true out-of-fold cross-conformal 90% PI, AOA, and Baima (`n = 65`) stress test.
+   - `08i_suining_multiseason_060.py`, `08n_suining_mkgp_stack.py`, `08u_suining_gwgp_fast.py`, `11_suining_10m_and_baima_supp.py`, `11b_suining_10m_upgrade.py`: Suining 10 m wall-to-wall mapping, true out-of-fold cross-conformal 90% PI, AOA, and Baima (`n = 65`) supplementary validation.
+   - `19_tau_ablation_and_pixel_cases.py`: Fixed-τ vs. fold-tuned adaptive-τ* ablation (`Table S3`) and contrasting real-pixel mechanism case study (`Fig. S6`).
 5. **Tables, Figures & Packaging**
    - `12_figures/*.py`, `13_tables.py`, `14_build_manifest.py`, `15_verify_citations.py`, `16_build_submission_bundle.py`.
 
@@ -1339,7 +1440,7 @@ MIT License (see `LICENSE`).
         shutil.rmtree(pkg_rel)
     shutil.copytree(REL_DIR, pkg_rel)
 
-    # Record SHA-256 of every deliverable in Geoderma_最终投稿完整包
+    # Record SHA-256 of every deliverable in CATENA_最终投稿完整包
     sha_rows = []
     for p in sorted(PKG_DIR.rglob("*")):
         if p.is_file() and p.name != "交付文件SHA256.csv":

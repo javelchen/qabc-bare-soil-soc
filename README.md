@@ -2,15 +2,15 @@
 
 Official reproducible code repository (**https://github.com/javelchen/qabc-bare-soil-soc**) accompanying the manuscript:
 
-> **Continuous quality-aware Sentinel-2 bare-soil compositing overcomes threshold selection bias in cropland soil organic carbon mapping**
+> **Continuous quality-aware Sentinel-2 bare soil compositing improves spatial coverage and accuracy in cropland soil organic carbon mapping**
 > Xionghai Chen, Fei Yuan, Yuri Konstantinovich Shashko, Igor Stepanovich Kruk, Yan Gao, Wei Li, Yue Li, Xiaojun Liu, Yongchao Tian, Yan Zhu, Weixing Cao, Qiang Cao*
 
 ## Repository Layout
 
 ```text
-├── code/                  # 49 privacy-sanitized Python scripts (GEE, QABC+Q, GSA, 14-model stacking, figures, tables)
-│   └── 12_figures/        # 14 publication-grade 600 DPI figure generation scripts
-├── results_aggregated/    # 24 frozen, non-identifying aggregated summary CSV tables (Tables 1–5 & Tables S1–S19)
+├── code/                  # 53 privacy-sanitized Python scripts (GEE, QABC+Q, GSA, 14-model stacking, figures, tables)
+│   └── 12_figures/        # 15 publication-grade 600 DPI figure generation scripts
+├── results_aggregated/    # 15 non-identifying aggregated CSV tables (Tables 1–5, single-frame Tables S1–S9 & full 41-crop archival table)
 ├── splits/                # Fixed 5-repeat 100-km spatial-block CV assignments for public LUCAS 2018 IDs (n = 7,335)
 ├── config.yaml            # Relative-path experimental configuration
 ├── environment.yml        # Conda/Python environment specification
@@ -48,7 +48,8 @@ All scripts use relative defaults (`./data`, `./cache`) that can be overridden v
    - `17_revision_supplements.py`: Drop-one-modality ablation, 843-feature LRO+AOA, full `n = 7,335` sensitivity (incl. organic soils), held-out `rep1–rep4` spatial-block validation, and decile attenuation analysis.
 4. **Interpretability, Regional Transfer & 10 m Operational Mapping**
    - `09_collinearity_shap.py`, `10_stats_and_regions.py`: 4-tier `VIF` ablation, `VIF < 5` `TreeSHAP`, LRO+AOA, and 40-hypothesis BH-FDR table.
-   - `08i_suining_multiseason_060.py`, `08n_suining_mkgp_stack.py`, `08u_suining_gwgp_fast.py`, `11_suining_10m_and_baima_supp.py`, `11b_suining_10m_upgrade.py`: Suining 10 m wall-to-wall mapping, true out-of-fold cross-conformal 90% PI, AOA, and Baima (`n = 65`) stress test.
+   - `08i_suining_multiseason_060.py`, `08n_suining_mkgp_stack.py`, `08u_suining_gwgp_fast.py`, `11_suining_10m_and_baima_supp.py`, `11b_suining_10m_upgrade.py`: Suining 10 m wall-to-wall mapping, true out-of-fold cross-conformal 90% PI, AOA, and Baima (`n = 65`) supplementary validation.
+   - `19_tau_ablation_and_pixel_cases.py`: Fixed-τ vs. fold-tuned adaptive-τ* ablation (`Table S3`) and contrasting real-pixel mechanism case study (`Fig. S6`).
 5. **Tables, Figures & Packaging**
    - `12_figures/*.py`, `13_tables.py`, `14_build_manifest.py`, `15_verify_citations.py`, `16_build_submission_bundle.py`.
 

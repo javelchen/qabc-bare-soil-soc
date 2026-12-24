@@ -1,0 +1,13 @@
+﻿Analysis Block,Weight Scheme / GSA Metric,NDVI,BSI,DBSI,NBR2,EVI,SAVI,NDWI,BI,SOC Conc. MAE (R²),SOC Stock MAE (R²)
+Objective weight scheme (5×5 CV),Literature,0.200,0.200,0.150,0.100,0.100,0.100,0.050,0.100,5.020 (0.316),9.253 (0.363)
+Objective weight scheme (5×5 CV),Equal,0.125,0.125,0.125,0.125,0.125,0.125,0.125,0.125,5.007 (0.319),9.266 (0.363)
+Objective weight scheme (5×5 CV),CRITIC,0.088,0.105,0.115,0.143,0.103,0.094,0.099,0.253,5.032 (0.314),9.290 (0.359)
+Objective weight scheme (5×5 CV),Entropy,0.155,0.098,0.108,0.111,0.086,0.103,0.124,0.215,5.027 (0.314),9.291 (0.360)
+Objective weight scheme (5×5 CV),PCA-PC1,0.133,0.129,0.128,0.121,0.130,0.132,0.129,0.098,4.999 (0.320),9.256 (0.364)
+Index collinearity & GSA,Non-water VIF,89.76,38.10,43.50,4.55,122.26,198.57,40.30,4.45,PC1 = 86.7%,PC1 = 86.7%
+Index collinearity & GSA,SOC Conc. Sobol S_{1} (±CI),0.007 ± 0.106,0.007 ± 0.118,0.112 ± 0.115,0.362 ± 0.137,0.092 ± 0.109,0.060 ± 0.105,0.004 ± 0.117,0.257 ± 0.124,SD = 0.020,—
+Index collinearity & GSA,SOC Conc. Sobol S_{T} (±CI),0.389 ± 0.072,0.423 ± 0.085,0.426 ± 0.084,0.711 ± 0.122,0.382 ± 0.074,0.409 ± 0.081,0.402 ± 0.084,0.598 ± 0.118,ρ = 0.9947,—
+Index collinearity & GSA,SOC Conc. PAWN (median KS),0.070,0.071,0.114,0.245,0.102,0.070,0.088,0.207,"1,000 draws",—
+Index collinearity & GSA,SOC Stock Sobol S_{1} (±CI),−0.081 ± 0.136,−0.074 ± 0.110,−0.073 ± 0.115,0.276 ± 0.151,−0.029 ± 0.113,−0.065 ± 0.112,−0.034 ± 0.132,0.115 ± 0.150,—,SD = 0.036
+Index collinearity & GSA,SOC Stock Sobol S_{T} (±CI),0.496 ± 0.086,0.450 ± 0.082,0.434 ± 0.088,0.740 ± 0.128,0.386 ± 0.070,0.461 ± 0.084,0.553 ± 0.102,0.704 ± 0.139,—,ρ = 0.9947
+Index collinearity & GSA,SOC Stock PAWN (median KS),0.084,0.089,0.098,0.252,0.082,0.068,0.100,0.162,—,"1,000 draws"

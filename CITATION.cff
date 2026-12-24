@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this code or aggregated benchmark tables, please cite the accompanying manuscript."
 type: software
-title: "Continuous quality-aware Sentinel-2 bare-soil compositing overcomes threshold selection bias in cropland soil organic carbon mapping: analysis code and aggregated validation tables"
+title: "Continuous quality-aware Sentinel-2 bare soil compositing improves spatial coverage and accuracy in cropland soil organic carbon mapping: analysis code and aggregated validation tables"
 version: "1.0.0"
-date-released: "2026-12-21"
+date-released: "2026-12-22"
 license: MIT
 repository-code: "https://github.com/javelchen/qabc-bare-soil-soc"
 authors:
